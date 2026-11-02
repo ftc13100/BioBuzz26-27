@@ -6,7 +6,6 @@ import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
 
-
 @NextTeleop(name = "Spindexer Test & Tune", group = "Tuners")
 class SpindexerTuner(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
 
