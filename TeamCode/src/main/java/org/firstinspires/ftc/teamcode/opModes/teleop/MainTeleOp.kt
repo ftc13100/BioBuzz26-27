@@ -1,8 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop
-import com.pedropathing.ivy.*
+
 import com.pedropathing.ivy.commands.Commands.instant
 import com.pedropathing.ivy.groups.Groups.parallel
-import com.qualcomm.robotcore.hardware.Gamepad
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
@@ -118,7 +117,7 @@ class MainTeleOp(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
 
         driver.rightBumper.toggleOnTrue(parallel(
             beaverRobot.intake.intake(),
-//            beaverRobot.transfer.runSlow()
+            beaverRobot.transfer.slowIn()
         ))
 
         driver.leftBumper.toggleOnTrue(beaverRobot.intake.outtake())
