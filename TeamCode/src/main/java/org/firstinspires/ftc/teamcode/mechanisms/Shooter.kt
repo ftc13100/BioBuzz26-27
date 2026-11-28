@@ -14,17 +14,20 @@ import kotlin.math.abs
 class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism {
     val motor = NextMotor(RobotHardware.M_SHOOTER.deviceName)
     val compensatedMotor = VoltageCompensatingMotor(motor, nominalVoltage = 13.0)
-    val MAX_SPEED = 6000.0
+    val MAX_SPEED = 2000.0
 
     companion object {
-        @JvmField var useVoltageComp = false
+        @JvmField var useVoltageComp = true
+        @JvmField var useBangBang = true
         @JvmField var targetVelocity = 0.0
         @JvmField var manualOffset = 0.0
 
-        @JvmField var kP = -0.00002
+        @JvmField var bbThreshold = 80
+
+        @JvmField var kP = 0.0011
         @JvmField var kD = 0.000
-        @JvmField var kS = 0.29
-        @JvmField var kV = 0.0007
+        @JvmField var kS = 0.14
+        @JvmField var kV = 0.00056
         @JvmField var kA = 0.000
         @JvmField var nominalVoltage = 13.0
     }
@@ -35,6 +38,10 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
             Shooter.useVoltageComp = value
             compensatedMotor.enabled = value
         }
+
+    var useBangBang: Boolean
+        get() = Shooter.useBangBang
+        set(value) { Shooter.useBangBang = value }
 
     var targetVelocity: Double
         get() = Shooter.targetVelocity
@@ -92,10 +99,19 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
                 reference = targetVelocity,
                 measured = currentVel
             )
-
             val ffPower = motor.velocityFF.calculate(targetVelocity)
 
-            val rawPower = pidPower + ffPower
+            val rawPower = if (Shooter.useBangBang) {
+                if (error > bbThreshold) {
+                    1.0
+                } else if (error < (-bbThreshold)) {
+                    0.0
+                } else {
+                    pidPower + ffPower
+                }
+            } else {
+                pidPower + ffPower
+            }
 
             compensatedMotor.setPower(rawPower)
 
