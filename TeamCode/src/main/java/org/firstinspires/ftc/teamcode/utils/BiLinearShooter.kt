@@ -1,15 +1,10 @@
 package org.firstinspires.ftc.teamcode.utils
 
-import com.pedropathing.math.Pose
 import com.pedropathing.math.Vector
-import dev.nextftc.units.radians
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import kotlin.math.pow
 import kotlin.math.sqrt
 
-/**
- * shot parameters using Inverse Distance Weighting (IDW) interpolation.
- */
 object BiLinearShooter {
     var projectedX = 0.0
     var projectedY = 0.0
@@ -36,9 +31,6 @@ object BiLinearShooter {
     private const val IDW_POWER = 2.0
     private const val EPSILON = 1e-6
 
-    /**
-     * Get shot parameters based on current field position and velocity.
-     */
     fun getShot(x: Double, y: Double, velocity: Vector, hiveOnRight: Boolean): ShotParameters {
         val x = if (hiveOnRight) x else -x
 
@@ -80,9 +72,6 @@ object BiLinearShooter {
         return ShotParameters(velocityInterp, angleInterp)
     }
 
-    /**
-     * Update shooter, hood, and spindexer based on calculated parameters.
-     */
     fun applyShot(params: ShotParameters, robot: BeaverRobot) {
         robot.turretHood.targetPosition = params.angle + robot.turretHood.manualOffset
         robot.turretHood.update().schedule()
