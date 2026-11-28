@@ -1,15 +1,17 @@
 package org.firstinspires.ftc.teamcode.utils
 
+import android.R
+import com.bylazar.pinger.Data
 import com.pedropathing.math.Vector
+import com.qualcomm.hardware.dfrobot.HuskyLens
 import org.firstinspires.ftc.teamcode.BeaverRobot
+import org.firstinspires.ftc.teamcode.core.Dimensions
 import kotlin.math.pow
 import kotlin.math.sqrt
 
 object BiLinearShooter {
     var projectedX = 0.0
     var projectedY = 0.0
-
-    var useZoneProjection = true
     var zoneProjectionLookahead = 0.4
 
     data class ShotParameters(val velocity: Double, val angle: Double)
@@ -21,15 +23,35 @@ object BiLinearShooter {
         val angle: Double
     )
 
-    private val shotData = listOf(
-        DataPoint(x = 0.0, y = 45.97, velocity = 1280.0, angle = 0.15),
-        DataPoint(x = 0.0, y = 21.97, velocity = 1580.0, angle = 0.35),
-        DataPoint(x = 24.0, y = 21.97, velocity = 1380.0, angle = 0.3),
-        DataPoint(x = 48.0, y = 21.97, velocity = 1300.0, angle = 0.2),
+    private val shortCornerData = arrayListOf(
+        DataPoint(0.0, 0.0, 500.0, 0.0)
     )
+
+    private val farCornerHoleData = arrayListOf(
+        DataPoint(0.0, 0.0, 500.0, 0.0)
+    )
+
+    private lateinit var shotData: ArrayList<DataPoint>
 
     private const val IDW_POWER = 2.0
     private const val EPSILON = 1e-6
+
+    fun generateTable() {
+        shotData.addAll(shortCornerData)
+
+        // Mirrored shotCornerData
+        for ((x, y, velocity, angle) in shortCornerData) {
+            shotData.add(DataPoint((2.0 * Dimensions.cellX - x), y, velocity, angle))
+        }
+
+        shotData.addAll(farCornerHoleData)
+
+        // Mirror everything
+        for (i in shotData.indices) {
+            val (x, y, velocity, angle) = shotData[i]
+            shotData.add(DataPoint(x, Dimensions.fieldLength - y, velocity, angle))
+        }
+    }
 
     fun getShot(x: Double, y: Double, velocity: Vector, hiveOnRight: Boolean): ShotParameters {
         val x = if (hiveOnRight) x else -x
