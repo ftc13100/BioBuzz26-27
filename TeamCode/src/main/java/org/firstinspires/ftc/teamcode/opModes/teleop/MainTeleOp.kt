@@ -1,8 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop
-import com.pedropathing.ivy.*
+
 import com.pedropathing.ivy.commands.Commands.instant
 import com.pedropathing.ivy.groups.Groups.parallel
-import com.qualcomm.robotcore.hardware.Gamepad
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
@@ -68,12 +67,6 @@ class MainTeleOp(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
             BiLinearShooter.applyShot(shot, beaverRobot)
         }
 
-        beaverRobot.follower.manual(
-            -gamepad1.left_stick_y.toDouble() * driveScalar,
-            -gamepad1.left_stick_x.toDouble() * driveScalar,
-            -gamepad1.right_stick_x.toDouble() * driveScalar
-        )
-
         beaverRobot.updateFollower()
         if (now - lastTelemetryTime > TELEMETRY_INTERVAL) {
             lastTelemetryTime = now
@@ -97,9 +90,9 @@ class MainTeleOp(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
 
             logger.log(
                 "time" to System.currentTimeMillis() - startSystemTime,
-//                "posX" to beaverRobot.follower.pose().x(),
-//                "posY" to beaverRobot.follower.pose().y(),
-//                "heading" to beaverRobot.follower.pose().heading(),
+                "posX" to beaverRobot.follower.pose().x(),
+                "posY" to beaverRobot.follower.pose().y(),
+                "heading" to beaverRobot.follower.pose().heading(),
                 "shooterTarget" to beaverRobot.shooter.targetVelocity,
                 "shooterActual" to beaverRobot.shooter.motor.encoderVelocity.magnitude,
                 "shooterThrottle" to beaverRobot.shooter.motor.throttle
@@ -118,6 +111,9 @@ class MainTeleOp(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
     fun buildDriverControls() {
         val driver = CommandGamepad(gamepad1)
         val operator = CommandGamepad(gamepad2)
+
+        // Driver Controls
+        beaverRobot.drivetrain.startDrivetrain(gamepad1)
 
         driver.rightBumper.toggleOnTrue(parallel(
             beaverRobot.intake.intake(),
