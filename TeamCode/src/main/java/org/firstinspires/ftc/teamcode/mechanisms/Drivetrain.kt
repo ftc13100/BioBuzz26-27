@@ -14,6 +14,10 @@ class Drivetrain : Mechanism {
     init {
         frontRight.direction = NextMotor.Direction.REVERSE
         backRight.direction = NextMotor.Direction.REVERSE
+
+        for (motor in arrayOf(frontLeft, frontRight, backLeft, backRight)) {
+            motor.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.BRAKE
+        }
     }
 
     fun startDrivetrain(gamepad: Gamepad) {

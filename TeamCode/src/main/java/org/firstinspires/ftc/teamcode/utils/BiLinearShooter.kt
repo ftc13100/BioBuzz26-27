@@ -8,8 +8,6 @@ import kotlin.math.sqrt
 object BiLinearShooter {
     var projectedX = 0.0
     var projectedY = 0.0
-
-    var useZoneProjection = true
     var zoneProjectionLookahead = 0.4
 
     data class ShotParameters(val velocity: Double, val angle: Double)
@@ -21,11 +19,14 @@ object BiLinearShooter {
         val angle: Double
     )
 
-    private val shotData = listOf(
+    private var shotData = arrayListOf(
+        // Short corner to hive
         DataPoint(x = 0.0, y = 45.97, velocity = 1280.0, angle = 0.15),
         DataPoint(x = 0.0, y = 21.97, velocity = 1580.0, angle = 0.35),
         DataPoint(x = 24.0, y = 21.97, velocity = 1380.0, angle = 0.3),
         DataPoint(x = 48.0, y = 21.97, velocity = 1300.0, angle = 0.2),
+
+        // Far corner hole
     )
 
     private const val IDW_POWER = 2.0
