@@ -18,6 +18,7 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
 
     companion object {
         @JvmField var useVoltageComp = true
+        @JvmField var useBangBang = true
         @JvmField var targetVelocity = 0.0
         @JvmField var manualOffset = 0.0
 
@@ -37,6 +38,10 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
             Shooter.useVoltageComp = value
             compensatedMotor.enabled = value
         }
+
+    var useBangBang: Boolean
+        get() = Shooter.useBangBang
+        set(value) { Shooter.useBangBang = value }
 
     var targetVelocity: Double
         get() = Shooter.targetVelocity
@@ -90,16 +95,21 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
             val currentVel = abs(octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
             val error = targetVelocity - currentVel
 
-            val rawPower = if (error > bbThreshold) {
-                1.0
-            } else if (error < (-bbThreshold)) {
-                0.0
+            val pidPower = motor.velocityPID.calculate(
+                reference = targetVelocity,
+                measured = currentVel
+            )
+            val ffPower = motor.velocityFF.calculate(targetVelocity)
+
+            val rawPower = if (Shooter.useBangBang) {
+                if (error > bbThreshold) {
+                    1.0
+                } else if (error < (-bbThreshold)) {
+                    0.0
+                } else {
+                    pidPower + ffPower
+                }
             } else {
-                val pidPower = motor.velocityPID.calculate(
-                    reference = targetVelocity,
-                    measured = currentVel
-                )
-                val ffPower = motor.velocityFF.calculate(targetVelocity)
                 pidPower + ffPower
             }
 

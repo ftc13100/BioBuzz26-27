@@ -42,8 +42,6 @@ class ShooterTuner(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
         driver.dpadLeft.onTrue(beaverRobot.turretHood.adjustAngle(.05))
         driver.dpadRight.onTrue(beaverRobot.turretHood.adjustAngle(-.05))
 
-        driver.y.onTrue(instant { Shooter.useVoltageComp = !Shooter.useVoltageComp })
-
         driver.rightBumper.toggleOnTrue(beaverRobot.intake.intake())
 
         driver.x.toggleOnTrue(
@@ -58,6 +56,7 @@ class ShooterTuner(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
         beaverRobot.octoquadReader.readAll()
         val now = System.nanoTime() / 1_000_000.0
         if (firstOnUpdate) {
+            lastTelemetryTime = now
             lastLoopTime = now
             firstOnUpdate = false
             return
@@ -76,18 +75,15 @@ class ShooterTuner(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
         val power = beaverRobot.shooter.motor.throttle
         val error = targetVel - currentVelocity
 
-//        telemetry.addData("Voltage Comp Enabled", Shooter.useVoltageComp)
-//        telemetry.addData("Loop Time", "%.2f ms".format(loopTime))
-//        telemetry.addData("Min Loop Time", "%.2f ms".format(minLoopTime))
-//        telemetry.addData("Max Loop Time", "%.2f ms".format(maxLoopTime))
-//        telemetry.update()
-
         panelsTelemetry.addData("targetVelocity", targetVel)
         panelsTelemetry.addData("currentVelocity", currentVelocity)
         panelsTelemetry.addData("error", error)
         panelsTelemetry.addData("power", power)
         panelsTelemetry.addData("voltageCompEnabled", Shooter.useVoltageComp)
+        panelsTelemetry.addData("bangBangEnabled", Shooter.useBangBang)
         panelsTelemetry.addData("loopTime", loopTime)
         panelsTelemetry.update(telemetry)
     }
+
+    private var lastTelemetryTime = 0.0
 }
