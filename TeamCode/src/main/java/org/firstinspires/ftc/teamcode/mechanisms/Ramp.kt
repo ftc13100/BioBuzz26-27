@@ -1,4 +1,3 @@
-//TODO: Fix defaulting to ramp up
 package org.firstinspires.ftc.teamcode.mechanisms
 
 import com.pedropathing.ivy.Command
@@ -19,8 +18,8 @@ class Ramp : Mechanism {
         up = false
     }
 
-    fun switchPosition() = instant {
-        if (up) { deploy() }
-        else { lift() }
+    fun switchPosition() {
+        if (up) deploy().schedule()
+        else lift().schedule()
     }
 }

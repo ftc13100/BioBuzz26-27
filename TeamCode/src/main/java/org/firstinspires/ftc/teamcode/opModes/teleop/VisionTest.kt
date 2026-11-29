@@ -13,7 +13,7 @@ import kotlin.math.abs
 private const val TELEMETRY_INTERVAL = 100
 
 @NextTeleop(name = "Vision Test (AprilTag)")
-class VisionTest(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
+class VisionTest(val robot: BeaverRobot) : NextOpMode(robot) {
 
     private var firstOnUpdate = true
     private var lastLoopTime = 0.0
@@ -29,7 +29,7 @@ class VisionTest(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
     }
 
     override fun disabledPeriodic() {
-        val hm = beaverRobot.hiveManager
+        val hm = robot.hiveManager
         if (hm.turretArducam == null) {
             hm.initVision()
         }
@@ -72,7 +72,7 @@ class VisionTest(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
         if (currentLoopTime > maxLoopTime) maxLoopTime = currentLoopTime
         if (currentLoopTime < minLoopTime) minLoopTime = currentLoopTime
 
-        val hm = beaverRobot.hiveManager
+        val hm = robot.hiveManager
         if (hm.turretArducam == null) {
             hm.initVision()
         }
@@ -121,6 +121,6 @@ class VisionTest(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
     }
 
     override fun end() {
-        beaverRobot.hiveManager.closeVision()
+        robot.hiveManager.closeVision()
     }
 }
