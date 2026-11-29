@@ -23,7 +23,6 @@ private var startSystemTime = 0.toLong()
 @NextTeleop("MainTeleOp")
 class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
     private lateinit var logger: BeaverLogger
-    private var driveScalar = 1.0
 
     init {
         robot.follower.setPose(PoseManager.EndPose)
@@ -143,9 +142,8 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
         driver.b.toggleOnTrue(instant { robot.follower.setPose(PoseManager.masterResetPose) })
 
-        driver.y
-            .onTrue(instant { driveScalar = 0.5 })
-            .onFalse(instant {driveScalar = 1.0})
+        driver.y.onTrue(instant { beaverRobot.drivetrain.driveScalar = 0.5 })
+        driver.y.onFalse(instant { beaverRobot.drivetrain.driveScalar = 1.0})
 
         // Operator Controls
         operator.dpadUp.onTrue(instant { robot.shooter.manualOffset += 10 })
