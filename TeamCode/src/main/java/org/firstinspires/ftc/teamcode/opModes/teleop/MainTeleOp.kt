@@ -5,6 +5,7 @@ import com.pedropathing.ivy.groups.Groups.parallel
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
+import dev.nextftc.units.degrees
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.OctoquadPorts
 import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
@@ -20,20 +21,26 @@ private var lastTelemetryTime = 0.0
 private var startSystemTime = 0.toLong()
 
 @NextTeleop("MainTeleOp")
-class MainTeleOp(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
+class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
     private lateinit var logger: BeaverLogger
     private var driveScalar = 1.0
 
     init {
-        beaverRobot.follower.setPose(PoseManager.EndPose)
+        robot.follower.setPose(PoseManager.EndPose)
         buildDriverControls()
+        BiLinearShooter.generateTable()
+
+        robot.turret.stopTracking()
+
+        robot.gate.close().schedule()
+        robot.ramp.lift().schedule()
+
         logger = BeaverLogger()
-        beaverRobot.turret.stopTracking()
-        beaverRobot.gate.close()
     }
 
     override fun start() {
-        beaverRobot.turret.toAngle(180.0)
+        robot.turret.servo.position = 0.5
+        robot.shooter.spinAtSpeed(800.0).schedule()
         startSystemTime = System.currentTimeMillis()
     }
 
@@ -52,60 +59,59 @@ class MainTeleOp(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
         if (loopTime > maxLoopTime) maxLoopTime = loopTime
         if (loopTime < minLoopTime) minLoopTime = loopTime
 
-        beaverRobot.octoquadReader.readAll()
+        robot.octoquadReader.readAll()
 
-        if (beaverRobot.follower.pose().y() > 72.0) beaverRobot.hiveManager.hiveOnRight = false
-        else beaverRobot.hiveManager.hiveOnRight = true
+        if (robot.follower.pose().y() > 72.0) robot.hiveManager.hiveOnRight = false
+        else robot.hiveManager.hiveOnRight = true
 
-        if (beaverRobot.turret.goalTrackingActive) {
+        if (robot.turret.goalTrackingActive) {
             val shot = BiLinearShooter.getShot(
-                if (beaverRobot.hiveManager.hiveOnRight) beaverRobot.turret.turretX else -beaverRobot.turret.turretX,
-                beaverRobot.turret.turretY,
-                beaverRobot.follower.velocity().toVector(),
-                beaverRobot.hiveManager.hiveOnRight
+                if (robot.hiveManager.hiveOnRight) robot.turret.turretX else -robot.turret.turretX,
+                robot.turret.turretY,
+                robot.follower.velocity().toVector(),
+                robot.hiveManager.hiveOnRight
             )
-            BiLinearShooter.applyShot(shot, beaverRobot)
+            BiLinearShooter.applyShot(shot, robot)
         }
 
-        beaverRobot.updateFollower()
+        robot.updateFollower()
         if (now - lastTelemetryTime > TELEMETRY_INTERVAL) {
             lastTelemetryTime = now
 
-            telemetry.addData("Robot Pos", beaverRobot.follower.pose())
-            telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(beaverRobot.turret.turretX, beaverRobot.turret.turretY))
+            telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
+            telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
 
-            telemetry.addData("Shooter RPM", beaverRobot.octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
-            telemetry.addData("Tracking Active", beaverRobot.turret.goalTrackingActive)
-
+            telemetry.addData("Shooter RPM", robot.octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
+            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
+//
             telemetry.addData("Loop Time", "%.2f ms".format(loopTime))
-            telemetry.addData("Min Loop Time", "%.2f ms".format(minLoopTime))
-            telemetry.addData("Max Loop Time", "%.2f ms".format(maxLoopTime))
-            telemetry.addData("Target Pos", beaverRobot.hiveManager.getTargetPose())
+//            telemetry.addData("Min Loop Time", "%.2f ms".format(minLoopTime))
+//            telemetry.addData("Max Loop Time", "%.2f ms".format(maxLoopTime))
+//            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose())
+//
+            telemetry.addData("Shooter", robot.shooter.targetVelocity + robot.shooter.manualOffset)
+//            telemetry.addData("Hood", robot.turretHood.targetPosition + robot.turretHood.manualOffset)
 
-            telemetry.addData("Shooter", beaverRobot.shooter.targetVelocity + beaverRobot.shooter.manualOffset)
-            telemetry.addData("Hood", beaverRobot.turretHood.targetPosition + beaverRobot.turretHood.manualOffset)
-
-            telemetry.addLine(PoseManager.resetPoses.toString())
             telemetry.update()
 
             logger.log(
                 "time" to System.currentTimeMillis() - startSystemTime,
-                "posX" to beaverRobot.follower.pose().x(),
-                "posY" to beaverRobot.follower.pose().y(),
-                "heading" to beaverRobot.follower.pose().heading(),
-                "shooterTarget" to beaverRobot.shooter.targetVelocity,
-                "shooterActual" to beaverRobot.shooter.motor.encoderVelocity.magnitude,
-                "shooterThrottle" to beaverRobot.shooter.motor.throttle
+                "posX" to robot.follower.pose().x(),
+                "posY" to robot.follower.pose().y(),
+                "heading" to robot.follower.pose().heading(),
+                "shooterTarget" to robot.shooter.targetVelocity,
+                "shooterActual" to robot.shooter.motor.encoderVelocity.magnitude,
+                "shooterThrottle" to robot.shooter.motor.throttle
             )
         }
 
     }
 
     override fun end() {
-        PoseManager.EndPose = beaverRobot.follower.pose()
+        PoseManager.EndPose = robot.follower.pose()
         logger.close()
-        beaverRobot.turret.stopTracking()
-        beaverRobot.shooter.stop().schedule()
+        robot.turret.stopTracking()
+        robot.shooter.stop().schedule()
     }
 
     fun buildDriverControls() {
@@ -113,36 +119,38 @@ class MainTeleOp(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
         val operator = CommandGamepad(gamepad2)
 
         // Driver Controls
-        beaverRobot.drivetrain.startDrivetrain(gamepad1)
+        robot.drivetrain.startDrivetrain(gamepad1)
 
-        driver.rightBumper.toggleOnTrue(parallel(
-            beaverRobot.intake.intake(),
-            beaverRobot.transfer.slowIn()
+        driver.leftBumper.toggleOnTrue(parallel(
+            robot.intake.intake(),
+            robot.transfer.slowIn()
         ))
 
-        driver.leftBumper.toggleOnTrue(beaverRobot.intake.outtake())
-
-        driver.a.onTrue(instant { beaverRobot.follower.setPose(PoseManager.masterResetPose) })
+        driver.rightBumper.toggleOnTrue(robot.intake.outtake())
 
         driver.rightTrigger.isOver(0.5)
-            .toggleOnTrue(instant { beaverRobot.follower.setPose(PoseManager.getResetPose(beaverRobot.follower.pose())) })
+            .toggleOnTrue(instant { robot.follower.setPose(PoseManager.getResetPose(robot.follower.pose())) })
 
         driver.leftTrigger.isOver(0.2)
             .toggleOnTrue(parallel(
-                beaverRobot.transfer.shoot(),
-                beaverRobot.gate.open()
+                robot.gate.open(),
+                robot.transfer.shoot(),
+                robot.intake.intake()
             ))
-            .toggleOnFalse(beaverRobot.gate.close())
+            .toggleOnFalse(robot.gate.close())
 
-        driver.a.toggleOnTrue(instant { beaverRobot.ramp.switchPosition() })
+        driver.a.toggleOnTrue(instant { robot.ramp.switchPosition() })
 
-        driver.y.onTrue(instant { driveScalar = 0.5 })
-        driver.y.onFalse(instant {driveScalar = 1.0})
+        driver.b.toggleOnTrue(instant { robot.follower.setPose(PoseManager.masterResetPose) })
+
+        driver.y
+            .onTrue(instant { driveScalar = 0.5 })
+            .onFalse(instant {driveScalar = 1.0})
 
         // Operator Controls
-        operator.dpadUp.onTrue(instant { beaverRobot.shooter.manualOffset += 10 })
-        operator.dpadDown.onTrue(instant { beaverRobot.shooter.manualOffset -= 10 })
-        operator.dpadRight.onTrue(instant { beaverRobot.turretHood.manualOffset += .05 })
-        operator.dpadLeft.onTrue(instant { beaverRobot.turretHood.manualOffset -= .05 })
+        operator.dpadUp.onTrue(instant { robot.shooter.manualOffset += 10 })
+        operator.dpadDown.onTrue(instant { robot.shooter.manualOffset -= 10 })
+        operator.dpadRight.onTrue(instant { robot.turretHood.manualOffset += .05 })
+        operator.dpadLeft.onTrue(instant { robot.turretHood.manualOffset -= .05 })
     }
 }

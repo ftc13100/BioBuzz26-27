@@ -6,10 +6,9 @@ object Dimensions {
 
     // Robot
     val robotWidth = 13.66
-    val robotLength = 15.27
+    val robotLength = 17.7
     val robotWidthCenter = robotWidth / 2
-    val robotLengthCenterBack = 7.59
-    val robotLengthCenterIntake = robotLength - robotLengthCenterBack
+    val robotLengthCenterIntake = 10.21
 
     // Flower
     val flowerLength = 5.9

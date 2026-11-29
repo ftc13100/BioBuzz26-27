@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.core.OctoquadPorts
 import kotlin.math.abs
 
 @NextTeleop(name = "Playable Motor Test")
-class MotorTestTeleOp(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
+class MotorTestTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
     private var shooterSpeed = 0.80
     private var transferSpeed = 0.80
@@ -52,37 +52,37 @@ class MotorTestTeleOp(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
 
     override fun periodic() {
         // Normal Manual Driving (No Localizer / Position Hold required)
-        beaverRobot.follower.manual(
+        robot.follower.manual(
             -gamepad1.left_stick_y.toDouble(),
             -gamepad1.left_stick_x.toDouble(),
             -gamepad1.right_stick_x.toDouble()
         )
-        beaverRobot.updateFollower()
+        robot.updateFollower()
 
-        beaverRobot.octoquadReader.readAll()
+        robot.octoquadReader.readAll()
 
         // Shooter run on Right Trigger
         if (gamepad1.right_trigger > 0.1) {
-            beaverRobot.shooter.motor.throttle = shooterSpeed
+            robot.shooter.motor.throttle = shooterSpeed
         } else {
-            beaverRobot.shooter.motor.throttle = 0.0
+            robot.shooter.motor.throttle = 0.0
         }
 
         // Transfer run on Left Trigger
         if (gamepad1.left_trigger > 0.1) {
-            beaverRobot.transfer.motor.throttle = transferSpeed
+            robot.transfer.motor.throttle = transferSpeed
         } else {
-            beaverRobot.transfer.motor.throttle = 0.0
+            robot.transfer.motor.throttle = 0.0
         }
 
         // Intake run on Bumpers
         when {
-            intakeActive -> beaverRobot.intake.motor.throttle = intakeSpeed
-            intakeReverse -> beaverRobot.intake.motor.throttle = -intakeSpeed
-            else -> beaverRobot.intake.motor.throttle = 0.0
+            intakeActive -> robot.intake.motor.throttle = intakeSpeed
+            intakeReverse -> robot.intake.motor.throttle = -intakeSpeed
+            else -> robot.intake.motor.throttle = 0.0
         }
 
-        val shooterRpm = abs(beaverRobot.octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
+        val shooterRpm = abs(robot.octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
 
         telemetry.addData("Shooter", "Speed: %.2f | RPM: %.0f (Hold RT)", shooterSpeed, shooterRpm)
         telemetry.addData("Transfer", "Speed: %.2f (Hold LT)", transferSpeed)

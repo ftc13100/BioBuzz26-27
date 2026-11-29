@@ -15,7 +15,7 @@ import kotlin.math.abs
 
 @Configurable
 @NextTeleop(name = "Shooter Test & Tune")
-class ShooterTuner(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
+class ShooterTuner(val robot: BeaverRobot) : NextOpMode(robot) {
     private val panelsTelemetry = PanelsTelemetry.telemetry
 
     companion object {
@@ -33,27 +33,27 @@ class ShooterTuner(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
 
         val driver = CommandGamepad(gamepad1)
 
-        driver.a.onTrue(beaverRobot.shooter.spinAtSpeed(targetVel))
-        driver.b.onTrue(beaverRobot.shooter.stop())
+        driver.a.onTrue(robot.shooter.spinAtSpeed(targetVel))
+        driver.b.onTrue(robot.shooter.stop())
 
-        driver.dpadUp.onTrue(beaverRobot.gate.close())
-        driver.dpadDown.onTrue(beaverRobot.gate.open())
+        driver.dpadUp.onTrue(robot.gate.close())
+        driver.dpadDown.onTrue(robot.gate.open())
 
-        driver.dpadLeft.onTrue(beaverRobot.turretHood.adjustAngle(.05))
-        driver.dpadRight.onTrue(beaverRobot.turretHood.adjustAngle(-.05))
+        driver.dpadLeft.onTrue(robot.turretHood.adjustAngle(.05))
+        driver.dpadRight.onTrue(robot.turretHood.adjustAngle(-.05))
 
-        driver.rightBumper.toggleOnTrue(beaverRobot.intake.intake())
+        driver.rightBumper.toggleOnTrue(robot.intake.intake())
 
         driver.x.toggleOnTrue(
             parallel(
-                beaverRobot.intake.intake(),
-                beaverRobot.transfer.shoot()
+                robot.intake.intake(),
+                robot.transfer.shoot()
             )
         )
     }
 
     override fun periodic() {
-        beaverRobot.octoquadReader.readAll()
+        robot.octoquadReader.readAll()
         val now = System.nanoTime() / 1_000_000.0
         if (firstOnUpdate) {
             lastTelemetryTime = now
@@ -67,12 +67,12 @@ class ShooterTuner(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
         if (loopTime > maxLoopTime) maxLoopTime = loopTime
         if (loopTime < minLoopTime) minLoopTime = loopTime
 
-        if (beaverRobot.shooter.active) {
+        if (robot.shooter.active) {
             Shooter.targetVelocity = targetVel
         }
 
-        val currentVelocity = abs(beaverRobot.octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
-        val power = beaverRobot.shooter.motor.throttle
+        val currentVelocity = abs(robot.octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
+        val power = robot.shooter.motor.throttle
         val error = targetVel - currentVelocity
 
         panelsTelemetry.addData("targetVelocity", targetVel)
