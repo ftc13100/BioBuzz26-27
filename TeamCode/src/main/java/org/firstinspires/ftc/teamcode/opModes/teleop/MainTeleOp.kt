@@ -22,7 +22,6 @@ private var startSystemTime = 0.toLong()
 @NextTeleop("MainTeleOp")
 class MainTeleOp(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
     private lateinit var logger: BeaverLogger
-    private var driveScalar = 1.0
 
     init {
         beaverRobot.follower.setPose(PoseManager.EndPose)
@@ -104,7 +103,7 @@ class MainTeleOp(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
     override fun end() {
         PoseManager.EndPose = beaverRobot.follower.pose()
         logger.close()
-        beaverRobot.turret.stopTracking()
+        beaverRobot.turret.trackTarget()
         beaverRobot.shooter.stop().schedule()
     }
 
@@ -136,8 +135,8 @@ class MainTeleOp(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
 
         driver.a.toggleOnTrue(instant { beaverRobot.ramp.switchPosition() })
 
-        driver.y.onTrue(instant { driveScalar = 0.5 })
-        driver.y.onFalse(instant {driveScalar = 1.0})
+        driver.y.onTrue(instant { beaverRobot.drivetrain.driveScalar = 0.5 })
+        driver.y.onFalse(instant { beaverRobot.drivetrain.driveScalar = 1.0})
 
         // Operator Controls
         operator.dpadUp.onTrue(instant { beaverRobot.shooter.manualOffset += 10 })

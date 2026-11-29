@@ -10,16 +10,16 @@ class Ramp : Mechanism {
     val servo = NextServo(RobotHardware.S_RAMP.deviceName)
     var up = true
 
-    fun lift() {
+    fun lift() = instant {
         servo.position = 1.0
         up = true
     }
-    fun deploy() {
+    fun deploy() = instant {
         servo.position = 0.62
         up = false
     }
 
-    fun switchPosition() {
+    fun switchPosition() = instant {
         if (up) { deploy() }
         else { lift() }
     }

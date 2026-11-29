@@ -6,12 +6,17 @@ import dev.nextftc.hardware.actuators.NextMotor
 
 class Drivetrain : Mechanism {
     lateinit var gamepad: Gamepad
+    var driveScalar = 1.0
     val frontLeft = NextMotor("frontLeft")
     val frontRight = NextMotor("frontRight")
     val backLeft = NextMotor("backLeft")
     val backRight = NextMotor("backRight")
 
     init {
+        frontLeft.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.BRAKE
+        frontRight.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.BRAKE
+        backLeft.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.BRAKE
+        backRight.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.BRAKE
         frontRight.direction = NextMotor.Direction.REVERSE
         backRight.direction = NextMotor.Direction.REVERSE
     }
@@ -29,10 +34,10 @@ class Drivetrain : Mechanism {
         val y = format(-gamepad.left_stick_y)
         val rx = format(gamepad.right_stick_x)
 
-        frontLeft.throttle = (y + x + rx).coerceIn(-1.0, 1.0)
-        frontRight.throttle = (y - x - rx).coerceIn(-1.0, 1.0)
-        backLeft.throttle = (y - x + rx).coerceIn(-1.0, 1.0)
-        backRight.throttle = (y + x - rx).coerceIn(-1.0, 1.0)
+        frontLeft.throttle = ((y + x + rx) * driveScalar ).coerceIn(-.99, .99)
+        frontRight.throttle = ((y - x - rx) * driveScalar).coerceIn(-.97, .97)
+        backLeft.throttle = ((y - x + rx) * driveScalar).coerceIn(-.97, .97)
+        backRight.throttle = ((y + x - rx) * driveScalar).coerceIn(-.95, .95)
     }
 
     override fun periodic() {
