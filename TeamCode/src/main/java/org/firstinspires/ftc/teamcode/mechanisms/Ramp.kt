@@ -1,4 +1,3 @@
-//TODO: Fix defaulting to ramp up
 package org.firstinspires.ftc.teamcode.mechanisms
 
 import com.pedropathing.ivy.Command
@@ -10,17 +9,17 @@ class Ramp : Mechanism {
     val servo = NextServo(RobotHardware.S_RAMP.deviceName)
     var up = true
 
-    fun lift() {
+    fun lift() = instant {
         servo.position = 1.0
         up = true
     }
-    fun deploy() {
+    fun deploy() = instant {
         servo.position = 0.62
         up = false
     }
 
     fun switchPosition() {
-        if (up) { deploy() }
-        else { lift() }
+        if (up) deploy().schedule()
+        else lift().schedule()
     }
 }

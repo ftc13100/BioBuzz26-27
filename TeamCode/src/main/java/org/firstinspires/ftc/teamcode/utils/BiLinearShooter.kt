@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.utils
 
 import android.R
+import android.provider.ContactsContract
 import com.bylazar.pinger.Data
 import com.pedropathing.math.Vector
 import com.qualcomm.hardware.dfrobot.HuskyLens
@@ -31,12 +32,14 @@ object BiLinearShooter {
         DataPoint(0.0, 0.0, 500.0, 0.0)
     )
 
-    private lateinit var shotData: ArrayList<DataPoint>
+    private var shotData = arrayListOf<DataPoint>()
 
     private const val IDW_POWER = 2.0
     private const val EPSILON = 1e-6
 
     fun generateTable() {
+        shotData.clear()
+
         shotData.addAll(shortCornerData)
 
         // Mirrored shotCornerData

@@ -7,17 +7,17 @@ import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
 
 @NextTeleop(name = "Turret PWM Control")
-class TurretPwmTuner(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
+class TurretPwmTuner(val robot: BeaverRobot) : NextOpMode(robot) {
 
     private val minPwmUs = 500.0
     private val maxPwmUs = 2500.0
     private var targetPwmUs = 1500.0
 
     override fun start() {
-        beaverRobot.turret.stopTracking()
+        robot.turret.stopTracking()
 
         // Configure Axon MAX PWM range (500us - 2500us)
-        beaverRobot.turret.servo.setPwmRange(minPwmUs, maxPwmUs)
+        robot.turret.servo.setPwmRange(minPwmUs, maxPwmUs)
 
         // Set to middle PWM (1500us)
         targetPwmUs = 1500.0
@@ -65,6 +65,6 @@ class TurretPwmTuner(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
 
     private fun applyPwm(pwmUs: Double) {
         val normalized = (pwmUs.coerceIn(minPwmUs, maxPwmUs) - minPwmUs) / (maxPwmUs - minPwmUs)
-        beaverRobot.turret.servo.position = normalized
+        robot.turret.servo.position = normalized
     }
 }

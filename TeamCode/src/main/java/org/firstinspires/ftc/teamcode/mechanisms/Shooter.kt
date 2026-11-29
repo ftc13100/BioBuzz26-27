@@ -24,11 +24,11 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
 
         @JvmField var bbThreshold = 80
 
-        @JvmField var kP = 0.0011
-        @JvmField var kD = 0.000
-        @JvmField var kS = 0.14
-        @JvmField var kV = 0.00056
-        @JvmField var kA = 0.000
+        @JvmField var kP = 0.0
+        @JvmField var kD = 0.0
+        @JvmField var kS = 0.18
+        @JvmField var kV = 0.00042
+        @JvmField var kA = 0.0
         @JvmField var nominalVoltage = 13.0
     }
 

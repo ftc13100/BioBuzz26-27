@@ -9,39 +9,39 @@ import org.firstinspires.ftc.teamcode.BeaverRobot
 import kotlin.math.abs
 
 @NextTeleop(name = "Turret Test & Tune")
-class TurretTuner(val beaverRobot: BeaverRobot) : NextOpMode(beaverRobot) {
+class TurretTuner(val robot: BeaverRobot) : NextOpMode(robot) {
 
     private var manualAngle = 180.0
 
     override fun start() {
-        beaverRobot.turret.stopTracking()
+        robot.turret.stopTracking()
 
         val driver = CommandGamepad(gamepad1)
 
         driver.x.onTrue(instant {
-            if (beaverRobot.turret.goalTrackingActive) beaverRobot.turret.stopTracking()
-            else beaverRobot.turret.trackTarget()
+            if (robot.turret.goalTrackingActive) robot.turret.stopTracking()
+            else robot.turret.trackTarget()
         })
 
         driver.dpadRight.onTrue(instant { manualAngle += 20.0 })
         driver.dpadLeft.onTrue(instant { manualAngle -= 20.0 })
 
         driver.a.onTrue(instant {
-            if (!beaverRobot.turret.goalTrackingActive) {
-                beaverRobot.turret.toAngle(manualAngle)
+            if (!robot.turret.goalTrackingActive) {
+                robot.turret.toAngle(manualAngle)
             }
         })
     }
 
     override fun periodic() {
-        val robotPose = beaverRobot.follower.pose()
+        val robotPose = robot.follower.pose()
 
-        telemetry.addData("Tracking Active", beaverRobot.turret.goalTrackingActive)
+        telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
         telemetry.addData("X/Y", "(%.1f, %.1f)".format(robotPose.x(), robotPose.y()))
-        telemetry.addData("Turret Pos (Field)", "(%.1f, %.1f)".format(beaverRobot.turret.turretX, beaverRobot.turret.turretY))
-        telemetry.addData("Angular Vel", beaverRobot.follower.velocity().omega)
-        telemetry.addData("FF (kVF)", beaverRobot.follower.velocity().omega * beaverRobot.turret.kVF)
-        telemetry.addData("Target Angle (Robot Ref)", beaverRobot.turret.targetAngleRobotRef)
+        telemetry.addData("Turret Pos (Field)", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
+        telemetry.addData("Angular Vel", robot.follower.velocity().omega)
+        telemetry.addData("FF (kVF)", robot.follower.velocity().omega * robot.turret.kVF)
+        telemetry.addData("Target Angle (Robot Ref)", robot.turret.targetAngleRobotRef)
         telemetry.update()
     }
 }
