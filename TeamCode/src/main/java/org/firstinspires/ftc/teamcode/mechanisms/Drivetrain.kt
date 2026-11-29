@@ -34,10 +34,10 @@ class Drivetrain : Mechanism {
         val y = format(-gamepad.left_stick_y)
         val rx = format(gamepad.right_stick_x)
 
-        frontLeft.throttle = ((y + x + rx) * driveScalar ).coerceIn(-.99, .99)
-        frontRight.throttle = ((y - x - rx) * driveScalar).coerceIn(-.97, .97)
-        backLeft.throttle = ((y - x + rx) * driveScalar).coerceIn(-.97, .97)
-        backRight.throttle = ((y + x - rx) * driveScalar).coerceIn(-.95, .95)
+        frontLeft.throttle = ( ( (y + x + rx) * driveScalar ).coerceIn(-1.0, 1.0) * .99)
+        frontRight.throttle = ( ( (y - x - rx) * driveScalar).coerceIn(-1.0, 1.0) * .97)
+        backLeft.throttle = ( ( (y - x + rx) * driveScalar).coerceIn(-1.0, 1.0) * .97)
+        backRight.throttle = ( ( (y + x - rx) * driveScalar).coerceIn(-1.0, 1.0) * .95)
     }
 
     override fun periodic() {
