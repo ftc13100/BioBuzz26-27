@@ -77,6 +77,14 @@ class DrivetrainAutoTuner : LinearOpMode() {
                 for (m in motors) m.power = 0.0
             }
 
+            if (gamepad1.right_bumper) {
+                targetVelocity += 10
+            }
+
+            if (gamepad1.left_bumper) {
+                targetVelocity -= 10
+            }
+
             lastA = gamepad1.a
             lastB = gamepad1.b
 

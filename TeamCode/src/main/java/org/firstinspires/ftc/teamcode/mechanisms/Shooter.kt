@@ -13,7 +13,7 @@ import kotlin.math.abs
 @Configurable
 class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism {
     val motor = NextMotor(RobotHardware.M_SHOOTER.deviceName)
-    val compensatedMotor = VoltageCompensatingMotor(motor, nominalVoltage = 13.0)
+    val compensatedMotor = VoltageCompensatingMotor(motor, nominalVoltage = 12.5)
     val MAX_SPEED = 2000.0
 
     companion object {
@@ -24,12 +24,12 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
 
         @JvmField var bbThreshold = 80
 
-        @JvmField var kP = 0.0
+        @JvmField var kP = 0.0005
         @JvmField var kD = 0.0
         @JvmField var kS = 0.18
-        @JvmField var kV = 0.00042
+        @JvmField var kV = 0.00115
         @JvmField var kA = 0.0
-        @JvmField var nominalVoltage = 13.0
+        @JvmField var nominalVoltage = 12.5
     }
 
     var useVoltageComp: Boolean

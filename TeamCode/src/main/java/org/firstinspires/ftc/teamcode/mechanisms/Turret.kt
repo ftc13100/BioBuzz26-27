@@ -13,8 +13,8 @@ import kotlin.math.sin
 
 class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     val servo = NextServo(RobotHardware.S_TURRET.deviceName)
-    val LIMIT_LOW = 22.2
-    val LIMIT_HIGH = 337.8
+    val LIMIT_LOW = 20.0
+    val LIMIT_HIGH = 340.0
 
     var targetServoPosition = 0.5
     var targetAngleRobotRef: Double = 180.0
@@ -53,11 +53,8 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
 
         val goal = hiveManager.getTargetPose()
 
-        val projectedY = turretY + robotVelocity.vy * BiLinearShooter.zoneProjectionLookahead
-        val projectedX = turretX + robotVelocity.vx * BiLinearShooter.zoneProjectionLookahead
-
-        val dx = goal.x() - projectedX
-        val dy = goal.y() - projectedY
+        val dx = goal.x() - turretX
+        val dy = goal.y() - turretY
 
         var targetAngleRad = atan2(dy, dx)
         targetAngleField = Math.toDegrees(targetAngleRad)
@@ -78,5 +75,6 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     }
 
     fun trackTarget() { goalTrackingActive = true }
+
     fun stopTracking() { goalTrackingActive = false }
 }
