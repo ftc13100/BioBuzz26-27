@@ -66,6 +66,8 @@ class Turret(val follower: Follower, val hiveManager: HiveManager, val octoquadR
         val targetAngleAV = targetAngleField + turretRobotAdj + (angularVel * kVF)
         toAngle(targetAngleAV + manualOffsetAngle)
 
+        relPos += octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel)
+
         if (octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel) < 100) targetReached = true
         else targetReached = false
     }

@@ -7,7 +7,8 @@ import dev.nextftc.robot.Mechanism
 import org.firstinspires.ftc.teamcode.core.RobotHardware
 
 class TurretHood : Mechanism {
-    val servo = NextServo(RobotHardware.S_HOOD.deviceName)
+    val servo1 = NextServo(RobotHardware.S_HOOD_1.deviceName) // Normal
+    val servo2 = NextServo(RobotHardware.S_HOOD_2.deviceName) // Inverted
 
     var targetPosition = 0.0
     var manualOffset = 0.0
@@ -15,21 +16,21 @@ class TurretHood : Mechanism {
     val ANGLE_MIN = 0.38
     val ANGLE_MAX = 1.0
 
-    fun update(): Command = instant {
-        servo.position = (targetPosition + manualOffset).coerceIn(ANGLE_MIN, ANGLE_MAX)
+    fun updateServos(): Command = instant {
+        servo1.position = (targetPosition + manualOffset).coerceIn(ANGLE_MIN, ANGLE_MAX)
+        servo2.position = 1 - (targetPosition + manualOffset).coerceIn(ANGLE_MIN, ANGLE_MAX)
     }
 
     fun toPos(pos: Double): Command = instant {
         targetPosition = pos
-        servo.position = (targetPosition + manualOffset).coerceIn(ANGLE_MIN, ANGLE_MAX)
+        updateServos().schedule()
+    }
+
+    fun adjustAngle(adj: Double) : Command = instant {
+        targetPosition = (targetPosition + adj).coerceIn(ANGLE_MIN, ANGLE_MAX)
+        updateServos().schedule()
     }
 
     fun angleUp() = toPos(ANGLE_MAX)
     fun angleDown() = toPos(ANGLE_MIN)
-
-
-    fun adjustAngle(adj: Double) : Command = instant {
-        targetPosition = (targetPosition + adj).coerceIn(ANGLE_MIN, ANGLE_MAX)
-        servo.position = (targetPosition + manualOffset).coerceIn(ANGLE_MIN, ANGLE_MAX)
-    }
 }

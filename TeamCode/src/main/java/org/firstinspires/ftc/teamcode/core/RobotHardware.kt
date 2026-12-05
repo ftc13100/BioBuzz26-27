@@ -10,7 +10,8 @@ enum class RobotHardware(val deviceName: String) {
     M_INTAKE("intake"),
 
     S_TURRET("turret"),
-    S_HOOD("hood"),
+    S_HOOD_1("hood1"),
+    S_HOOD_2("hood2"),
     S_GATE("gate"),
     S_RAMP("ramp"),
 
