@@ -15,8 +15,8 @@ import kotlin.math.sin
 
 class Turret(val follower: Follower, val hiveManager: HiveManager, val octoquadReader: OctoquadReader) : Mechanism {
     val servo = NextServo(RobotHardware.S_TURRET.deviceName)
-    val LIMIT_LOW = 5.0
-    val LIMIT_HIGH = 355.0
+    val LIMIT_LOW = 5.5
+    val LIMIT_HIGH = 356.6
 
     var targetServoPosition = 0.5
     var targetAngleRobotRef: Double = 180.0
