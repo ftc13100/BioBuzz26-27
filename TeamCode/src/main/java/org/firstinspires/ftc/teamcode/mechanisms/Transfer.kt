@@ -24,7 +24,7 @@ class Transfer : Mechanism {
     }
 
     fun slowIn(): Command = Command.build()
-        .setStart { motor.throttle = 0.7 }
+        .setStart { motor.throttle = 0.2 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 
@@ -34,7 +34,7 @@ class Transfer : Mechanism {
         .requiring(this)
 
     fun shoot(): Command = Command.build()
-        .setStart { motor.throttle = 0.7 }
+        .setStart { motor.throttle = 1.0 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 

@@ -131,8 +131,8 @@ class HiveManager : Mechanism {
     fun flipHive(): Command = instant { hiveOnRight = !hiveOnRight }
 
     fun getTargetPose(): Pose {
-        val targetX = 57.7
-        val targetY = if (hiveOnRight) 51.6 else 144.0 - 51.6
+        val targetX = 62.0
+        val targetY = if (hiveOnRight) 56.0 else 56.0
         return Pose(targetX, targetY, 0.0)
     }
 }

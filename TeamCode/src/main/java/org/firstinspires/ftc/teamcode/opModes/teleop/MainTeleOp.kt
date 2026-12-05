@@ -38,7 +38,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     override fun start() {
-
+        robot.shooter.spinAtSpeed(1500.0).schedule()
     }
 
     override fun periodic() {
@@ -152,7 +152,6 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             robot.transfer.outtake()
         ))
 
-        driver.dpadUp.onTrue(robot.shooter.spinAtSpeed(800.0))
         driver.leftStickButton.onTrue(robot.shooter.stop())
 
         // Operator Controls
