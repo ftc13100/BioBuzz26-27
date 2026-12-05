@@ -97,9 +97,9 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
                 "posX" to robot.follower.pose().x(),
                 "posY" to robot.follower.pose().y(),
                 "heading" to robot.follower.pose().heading(),
-//                "shooterTarget" to robot.shooter.targetVelocity,
-//                "shooterActual" to robot.shooter.motor.encoderVelocity.magnitude,
-//                "shooterThrottle" to robot.shooter.motor.throttle
+                "shooterTarget" to robot.shooter.targetVelocity,
+                "shooterActual" to robot.shooter.motor.encoderVelocity.magnitude,
+                "shooterThrottle" to robot.shooter.motor.throttle,
                 "turretTargetAngle" to robot.turret.targetAngleRobotRef,
                 "turretRelPosition" to robot.turret.relPos,
                 "turretVelocity" to robot.octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel)
