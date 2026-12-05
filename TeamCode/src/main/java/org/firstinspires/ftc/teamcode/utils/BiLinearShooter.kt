@@ -1,19 +1,11 @@
 package org.firstinspires.ftc.teamcode.utils
 
-import android.R
-import android.provider.ContactsContract
-import com.bylazar.pinger.Data
-import com.pedropathing.math.Vector
-import com.qualcomm.hardware.dfrobot.HuskyLens
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.Dimensions
 import kotlin.math.pow
 import kotlin.math.sqrt
 
 object BiLinearShooter {
-    var projectedX = 0.0
-    var projectedY = 0.0
-    var zoneProjectionLookahead = 0.4
 
     data class ShotParameters(val velocity: Double, val angle: Double)
 
@@ -56,28 +48,23 @@ object BiLinearShooter {
         }
     }
 
-    fun getShot(x: Double, y: Double, velocity: Vector, hiveOnRight: Boolean): ShotParameters {
-        val x = if (hiveOnRight) x else -x
-
-        val velocityOffset = if (velocity.magnitude() > EPSILON) {
-            velocity.normalized().times(velocity.magnitude() * zoneProjectionLookahead)
-        } else {
-            Vector(0.0, 0.0)
+    fun getShot(x: Double, y: Double, hiveOnRight: Boolean): ShotParameters {
+        if (shotData.isEmpty()) {
+            generateTable()
         }
-        
-        projectedX = x + velocityOffset.elements[0]
-        projectedY = y + velocityOffset.elements[1]
+
+        val posX = if (hiveOnRight) x else -x
 
         var distances = shotData.map { point ->
-            val dx = projectedX - point.x
-            val dy = projectedY - point.y
+            val dx = posX - point.x
+            val dy = y - point.y
             sqrt(dx * dx + dy * dy)
         }
 
         if (!hiveOnRight) {
             distances = shotData.map { point ->
-                val dx = -(projectedX - point.x)
-                val dy = projectedY - point.y
+                val dx = -(posX - point.x)
+                val dy = y - point.y
                 sqrt(dx * dx + dy * dy)
             }
         }
@@ -98,8 +85,8 @@ object BiLinearShooter {
     }
 
     fun applyShot(params: ShotParameters, robot: BeaverRobot) {
-        robot.turretHood.targetPosition = params.angle + robot.turretHood.manualOffset
+        robot.turretHood.targetPosition = params.angle
         robot.turretHood.update().schedule()
-        robot.shooter.spinAtSpeed(params.velocity + robot.shooter.manualOffset).schedule()
+//        robot.shooter.spinAtSpeed(params.velocity + robot.shooter.manualOffset).schedule()
     }
 }
