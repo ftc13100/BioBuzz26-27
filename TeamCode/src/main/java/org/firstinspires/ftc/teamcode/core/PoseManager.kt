@@ -5,19 +5,19 @@ import org.firstinspires.ftc.teamcode.utils.PoseUtils
 object PoseManager {
     val center = Pose(0.0, 0.0, 0.0)
     val d = Dimensions
-    val masterResetPose = Pose(d.robotLengthCenterIntake, d.robotWidthCenter, 180.0)
+    val masterResetPose = Pose(d.robotLengthCenterIntake, d.robotWidthCenter, Math.toRadians(180.0))
     var EndPose: Pose = masterResetPose
     var redAlliance = true
 
     val baseResetPostions = arrayOf(
         // Right Corner
-        Pose(d.robotLengthCenterIntake, d.robotWidthCenter, 180.0),
+        Pose(d.robotLengthCenterIntake, d.robotWidthCenter, Math.toRadians(180.0)),
         Pose(d.robotWidthCenter, d.robotLengthCenterIntake, Math.toRadians(270.0)),
         // Right Side Flower
-        Pose(d.robotLengthCenterIntake, d.distanceFlowerEdgeFieldRightCorner - d.robotWidthCenter, 180.0),
+        Pose(d.robotLengthCenterIntake, d.distanceFlowerEdgeFieldRightCorner - d.robotWidthCenter, Math.toRadians(180.0)),
         Pose(d.robotWidthCenter, d.distanceFlowerEdgeFieldRightCorner - d.robotLengthCenterIntake, Math.toRadians(270.0)),
         // Left Side Flower
-        Pose(d.robotLengthCenterIntake, d.distanceFlowerEdgeFieldRightCorner + d.flowerLength + d.robotWidthCenter, 180.0),
+        Pose(d.robotLengthCenterIntake, d.distanceFlowerEdgeFieldRightCorner + d.flowerLength + d.robotWidthCenter, Math.toRadians(180.0)),
         Pose(d.robotWidthCenter, d.distanceFlowerEdgeFieldRightCorner + d.flowerLength + d.robotLengthCenterIntake, Math.toRadians(270.0)),
     )
 

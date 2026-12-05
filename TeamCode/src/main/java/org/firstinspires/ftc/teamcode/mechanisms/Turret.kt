@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode.mechanisms
 
 import com.pedropathing.follower.Follower
+import com.qualcomm.robotcore.robot.Robot
 import dev.nextftc.hardware.actuators.NextMotor
 import dev.nextftc.hardware.actuators.NextServo
 import dev.nextftc.robot.Mechanism
+import org.firstinspires.ftc.teamcode.core.OctoquadPorts
 import org.firstinspires.ftc.teamcode.core.RobotHardware
 import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
 import kotlin.math.abs
@@ -11,10 +13,10 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
-class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
+class Turret(val follower: Follower, val hiveManager: HiveManager, val octoquadReader: OctoquadReader) : Mechanism {
     val servo = NextServo(RobotHardware.S_TURRET.deviceName)
-    val LIMIT_LOW = 20.0
-    val LIMIT_HIGH = 340.0
+    val LIMIT_LOW = 5.0
+    val LIMIT_HIGH = 355.0
 
     var targetServoPosition = 0.5
     var targetAngleRobotRef: Double = 180.0
@@ -23,12 +25,13 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
 
     @JvmField var goalTrackingActive = false
     @JvmField var kVF = -6.0
-    @JvmField var TURRET_OFFSET = 0
+    @JvmField var TURRET_OFFSET = 2.6
     @JvmField var manualOffsetAngle: Double = 0.0
 
     var turretX = 0.0
     var turretY = 0.0
     var targetReached = false
+    var relPos = 0.0
 
     init {
         servo.setPwmRange(500.0, 2500.0)
@@ -62,6 +65,9 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
 
         val targetAngleAV = targetAngleField + turretRobotAdj + (angularVel * kVF)
         toAngle(targetAngleAV + manualOffsetAngle)
+
+        if (octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel) < 100) targetReached = true
+        else targetReached = false
     }
 
     fun toAngle(angle: Double) {

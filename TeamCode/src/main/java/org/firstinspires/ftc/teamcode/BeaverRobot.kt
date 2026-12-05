@@ -13,7 +13,7 @@ class BeaverRobot : NextRobot {
     val intake by lazy { Intake() }
     val transfer by lazy { Transfer() }
     val shooter by lazy { Shooter(octoquadReader) }
-    val turret by lazy { Turret(follower, hiveManager) }
+    val turret by lazy { Turret(follower, hiveManager, octoquadReader) }
     val turretHood by lazy { TurretHood() }
     val gate by lazy { Gate() }
     val ramp by lazy { Ramp() }
