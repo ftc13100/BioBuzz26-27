@@ -37,10 +37,6 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         logger = BeaverLogger()
     }
 
-    override fun start() {
-        robot.shooter.spinAtSpeed(1500.0).schedule()
-    }
-
     override fun periodic() {
         val now = System.nanoTime() / 1_000_000.0
 
@@ -81,9 +77,9 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 //            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
 //            telemetry.addData("Min Loop Time", "%.2f ms".format(minLoopTime))
 //            telemetry.addData("Max Loop Time", "%.2f ms".format(maxLoopTime))
-//            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose())
-//            telemetry.addData("Hood", robot.turretHood.targetPosition + robot.turretHood.manualOffset)
-//            telemetry.addData("Turret Velocity", robot.octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel))
+            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose())
+            telemetry.addData("Hood", robot.turretHood.targetPosition + robot.turretHood.manualOffset)
+            telemetry.addData("Turret Velocity", robot.octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel))
             telemetry.addData("LoopTime (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(loopTime, minLoopTime, maxLoopTime))
             telemetry.update()
 

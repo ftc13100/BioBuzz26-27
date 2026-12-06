@@ -82,6 +82,6 @@ object BiLinearShooter {
 
     fun applyShot(params: ShotParameters, robot: BeaverRobot) {
         robot.turretHood.targetPosition = params.angle
-//        robot.shooter.spinAtSpeed(params.velocity) // manualOffset is automatically added inside Shooter.periodic()
+        robot.shooter.spinAtSpeed(params.velocity) // manualOffset is automatically added inside Shooter.periodic()
     }
 }
