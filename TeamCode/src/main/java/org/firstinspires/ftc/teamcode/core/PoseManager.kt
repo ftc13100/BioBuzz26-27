@@ -6,7 +6,7 @@ object PoseManager {
     val center = Pose(0.0, 0.0, 0.0)
     val d = Dimensions
     val masterResetPose = Pose(d.robotLengthCenterIntake, d.robotWidthCenter, Math.toRadians(180.0))
-    var EndPose: Pose = masterResetPose
+    var EndPose: Pose = Pose(72.0,72.0,Math.toRadians(90.0))
     var redAlliance = true
 
     val baseResetPostions = arrayOf(

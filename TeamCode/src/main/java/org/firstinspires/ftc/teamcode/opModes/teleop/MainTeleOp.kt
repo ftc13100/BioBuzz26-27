@@ -87,18 +87,18 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             telemetry.addData("LoopTime (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(loopTime, minLoopTime, maxLoopTime))
             telemetry.update()
 
-//            logger.log(
-//                "time" to System.currentTimeMillis() - startSystemTime,
-//                "posX" to robot.follower.pose().x(),
-//                "posY" to robot.follower.pose().y(),
-//                "heading" to robot.follower.pose().heading(),
-//                "shooterTarget" to robot.shooter.targetVelocity,
-//                "shooterActual" to robot.shooter.motor.encoderVelocity.magnitude,
-//                "shooterThrottle" to robot.shooter.motor.throttle,
-//                "turretTargetAngle" to robot.turret.targetAngleRobotRef,
-//                "turretRelPosition" to robot.turret.relPos,
-//                "turretVelocity" to robot.octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel)
-//            )
+            logger.log(
+                "time" to System.currentTimeMillis() - startSystemTime,
+                "posX" to robot.follower.pose().x(),
+                "posY" to robot.follower.pose().y(),
+                "heading" to robot.follower.pose().heading(),
+                "shooterTarget" to robot.shooter.targetVelocity,
+                "shooterActual" to robot.shooter.motor.encoderVelocity.magnitude,
+                "shooterThrottle" to robot.shooter.motor.throttle,
+                "turretTargetAngle" to robot.turret.targetAngleRobotRef,
+                "turretRelPosition" to robot.turret.relPos,
+                "turretVelocity" to robot.octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel)
+            )
         }
     }
 
@@ -130,7 +130,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             .toggleOnTrue(parallel(
                 robot.gate.open(),
                 robot.transfer.shoot(),
-                robot.intake.intake()
+                robot.intake.intakeShoot()
             ))
             .toggleOnFalse(robot.gate.close())
 
@@ -138,8 +138,8 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
         driver.b.toggleOnTrue(instant { robot.follower.setPose(PoseManager.masterResetPose) })
 
-        driver.y.onTrue(instant { robot.drivetrain.driveScalar = 0.5 })
-        driver.y.onFalse(instant { robot.drivetrain.driveScalar = 1.0})
+        driver.y.onTrue(instant { robot.drivetrain.driveScalar = 0.5})
+        driver.y.onFalse(instant { robot.drivetrain.driveScalar = 0.95})
 
         driver.dpadDown.onTrue(parallel(
             robot.intake.outtake(),

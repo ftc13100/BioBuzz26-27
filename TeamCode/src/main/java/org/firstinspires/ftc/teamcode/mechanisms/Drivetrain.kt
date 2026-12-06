@@ -6,7 +6,7 @@ import dev.nextftc.hardware.actuators.NextMotor
 
 class Drivetrain : Mechanism {
     lateinit var gamepad: Gamepad
-    var driveScalar = 1.0
+    var driveScalar = 0.95
     val frontLeft = NextMotor("frontLeft")
     val frontRight = NextMotor("frontRight")
     val backLeft = NextMotor("backLeft")

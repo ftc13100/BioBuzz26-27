@@ -5,8 +5,9 @@ object Dimensions {
     const val fieldLength = 141.5
 
     // Robot
-    val robotWidth = 13.66
+    val robotWidth = 13.6
     val robotLength = 17.7
+    val drivetrainLength = 15.0
     val robotWidthCenter = robotWidth / 2
     const val robotLengthCenterIntake = 10.21
 
