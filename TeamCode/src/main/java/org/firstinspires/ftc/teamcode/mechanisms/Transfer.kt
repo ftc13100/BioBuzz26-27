@@ -29,7 +29,7 @@ class Transfer : Mechanism {
         .requiring(this)
 
     fun outtake(): Command = Command.build()
-        .setStart { motor.throttle = -1.0 }
+        .setStart { motor.throttle = -0.5 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 
