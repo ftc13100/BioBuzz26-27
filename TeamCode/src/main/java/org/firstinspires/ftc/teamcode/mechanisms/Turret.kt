@@ -15,7 +15,7 @@ import kotlin.math.sin
 
 class Turret(val follower: Follower, val hiveManager: HiveManager, val octoquadReader: OctoquadReader) : Mechanism {
     val servo = NextServo(RobotHardware.S_TURRET.deviceName, cacheTolerance = 0.0009)
-    val LIMIT_LOW = 5.5
+    val LIMIT_LOW = 6.1
     val LIMIT_HIGH = 356.6
 
     var targetServoPosition = 0.5
@@ -25,7 +25,7 @@ class Turret(val follower: Follower, val hiveManager: HiveManager, val octoquadR
 
     @JvmField var goalTrackingActive = false
     @JvmField var kVF = -0.0
-    @JvmField var TURRET_OFFSET = 2.6
+    @JvmField var TURRET_OFFSET = -2.56549
     @JvmField var manualOffsetAngle: Double = 0.0
 
     var turretX = 0.0
