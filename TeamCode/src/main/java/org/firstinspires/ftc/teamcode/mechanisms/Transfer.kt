@@ -24,17 +24,17 @@ class Transfer : Mechanism {
     }
 
     fun slowIn(): Command = Command.build()
-        .setStart { motor.throttle = 0.7 }
+        .setStart { motor.throttle = 0.4 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 
     fun outtake(): Command = Command.build()
-        .setStart { motor.throttle = -1.0 }
+        .setStart { motor.throttle = -0.4 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 
     fun shoot(): Command = Command.build()
-        .setStart { motor.throttle = 0.7 }
+        .setStart { motor.throttle = 0.6 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 

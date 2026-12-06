@@ -38,7 +38,6 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     override fun start() {
-
     }
 
     override fun periodic() {
@@ -71,25 +70,21 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         }
 
         robot.updateFollower()
+
         if (now - lastTelemetryTime > TELEMETRY_INTERVAL) {
             lastTelemetryTime = now
 
             telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
             telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
-
-            telemetry.addData("Shooter vel", robot.octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
-            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
-//
-            telemetry.addData("Loop Time", "%.2f ms".format(loopTime))
+            telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
+            telemetry.addData("Hood Pos", "%.3f".format(robot.turretHood.targetPosition + robot.turretHood.manualOffset))
+//            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
 //            telemetry.addData("Min Loop Time", "%.2f ms".format(minLoopTime))
 //            telemetry.addData("Max Loop Time", "%.2f ms".format(maxLoopTime))
 //            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose())
-//
-            telemetry.addData("Shooter", robot.shooter.targetVelocity + robot.shooter.manualOffset)
 //            telemetry.addData("Hood", robot.turretHood.targetPosition + robot.turretHood.manualOffset)
-
-            telemetry.addData("Turret Velocity", robot.octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel))
-
+//            telemetry.addData("Turret Velocity", robot.octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel))
+            telemetry.addData("LoopTime (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(loopTime, minLoopTime, maxLoopTime))
             telemetry.update()
 
             logger.log(
@@ -97,15 +92,14 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
                 "posX" to robot.follower.pose().x(),
                 "posY" to robot.follower.pose().y(),
                 "heading" to robot.follower.pose().heading(),
-//                "shooterTarget" to robot.shooter.targetVelocity,
-//                "shooterActual" to robot.shooter.motor.encoderVelocity.magnitude,
-//                "shooterThrottle" to robot.shooter.motor.throttle
+                "shooterTarget" to robot.shooter.targetVelocity,
+                "shooterActual" to robot.shooter.motor.encoderVelocity.magnitude,
+                "shooterThrottle" to robot.shooter.motor.throttle,
                 "turretTargetAngle" to robot.turret.targetAngleRobotRef,
                 "turretRelPosition" to robot.turret.relPos,
                 "turretVelocity" to robot.octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel)
             )
         }
-
     }
 
     override fun end() {
@@ -136,7 +130,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             .toggleOnTrue(parallel(
                 robot.gate.open(),
                 robot.transfer.shoot(),
-                robot.intake.intake()
+                robot.intake.intakeShoot()
             ))
             .toggleOnFalse(robot.gate.close())
 
@@ -144,21 +138,20 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
         driver.b.toggleOnTrue(instant { robot.follower.setPose(PoseManager.masterResetPose) })
 
-        driver.y.onTrue(instant { robot.drivetrain.driveScalar = 0.5 })
-        driver.y.onFalse(instant { robot.drivetrain.driveScalar = 1.0})
+        driver.y.onTrue(instant { robot.drivetrain.driveScalar = 0.5})
+        driver.y.onFalse(instant { robot.drivetrain.driveScalar = 0.95})
 
         driver.dpadDown.onTrue(parallel(
             robot.intake.outtake(),
             robot.transfer.outtake()
         ))
 
-        driver.dpadUp.onTrue(robot.shooter.spinAtSpeed(800.0))
         driver.leftStickButton.onTrue(robot.shooter.stop())
 
         // Operator Controls
-        operator.dpadUp.onTrue(instant { robot.shooter.manualOffset += 10 })
-        operator.dpadDown.onTrue(instant { robot.shooter.manualOffset -= 10 })
-        operator.dpadRight.onTrue(instant { robot.turretHood.manualOffset += .05 })
-        operator.dpadLeft.onTrue(instant { robot.turretHood.manualOffset -= .05 })
+        operator.dpadUp.onTrue(instant { robot.shooter.manualOffset += 10.0 })
+        operator.dpadDown.onTrue(instant { robot.shooter.manualOffset -= 10.0 })
+        operator.dpadRight.onTrue(instant { robot.turretHood.manualOffset += .01 })
+        operator.dpadLeft.onTrue(instant { robot.turretHood.manualOffset -= .01 })
     }
 }

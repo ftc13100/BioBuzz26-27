@@ -19,14 +19,13 @@ class DrivetrainAutoTuner : LinearOpMode() {
 
     companion object {
         @JvmField var targetVelocity = 2500.0
-        @JvmField var tuningKp = 0.00005
+        @JvmField var tuningKp = 0.00003
         @JvmField var tolerance = 20.0
     }
 
     private val motorNames = arrayOf("frontLeft", "frontRight", "backLeft", "backRight")
-    private val motorScalars = doubleArrayOf(1.0, 1.0, 1.0, 1.0)
+    private val motorPowers = doubleArrayOf(0.65, 0.65, 0.65, 0.65)
     private var currentState = State.IDLE
-    private var basePower = 0.65
 
     private val stabilityTimer = ElapsedTime()
     private val panelsTelemetry = PanelsTelemetry.telemetry
@@ -66,8 +65,7 @@ class DrivetrainAutoTuner : LinearOpMode() {
             if (gamepad1.a && !lastA) {
                 if (currentState == State.IDLE || currentState == State.COMPLETE) {
                     currentState = State.TUNING
-                    for (i in motorScalars.indices) motorScalars[i] = 1.0
-                    basePower = 0.65
+                    for (i in motorPowers.indices) motorPowers[i] = 0.65
                 }
             }
 
@@ -105,10 +103,9 @@ class DrivetrainAutoTuner : LinearOpMode() {
                             allWithinTolerance = false
                         }
 
-                        // Proportional scalar update
-                        motorScalars[i] = (motorScalars[i] + error * tuningKp).coerceIn(0.1, 2.0)
-                        val power = (basePower * motorScalars[i]).coerceIn(-1.0, 1.0)
-                        motors[i].power = power
+                        // Proportional power update directly
+                        motorPowers[i] = (motorPowers[i] + error * tuningKp).coerceIn(0.0, 1.0)
+                        motors[i].power = motorPowers[i]
                     }
 
                     if (allWithinTolerance) {
@@ -128,9 +125,8 @@ class DrivetrainAutoTuner : LinearOpMode() {
                             allWithinTolerance = false
                         }
 
-                        motorScalars[i] = (motorScalars[i] + error * tuningKp).coerceIn(0.1, 2.0)
-                        val power = (basePower * motorScalars[i]).coerceIn(-1.0, 1.0)
-                        motors[i].power = power
+                        motorPowers[i] = (motorPowers[i] + error * tuningKp).coerceIn(0.0, 1.0)
+                        motors[i].power = motorPowers[i]
                     }
 
                     if (!allWithinTolerance) {
@@ -150,16 +146,15 @@ class DrivetrainAutoTuner : LinearOpMode() {
             telemetry.addData("State", currentState)
             telemetry.addData("Target Velocity", "%.0f ticks/sec", targetVelocity)
             telemetry.addLine("------------------------------------------------------------------")
-            telemetry.addLine("%-12s | %-8s | %-8s | %-10s | %-8s".format("Motor", "Scalar", "Throttle", "Velocity", "Error"))
+            telemetry.addLine("%-12s | %-8s | %-10s | %-8s".format("Motor", "Power", "Velocity", "Error"))
             telemetry.addLine("------------------------------------------------------------------")
 
             for (i in motors.indices) {
                 val currentVel = abs(motors[i].velocity)
                 val error = targetVelocity - currentVel
-                telemetry.addLine("%-12s | %-8.3f | %-8.2f | %-10.0f | %-8.0f".format(
+                telemetry.addLine("%-12s | %-8.3f | %-10.0f | %-8.0f".format(
                     motorNames[i],
-                    motorScalars[i],
-                    motors[i].power,
+                    motorPowers[i],
                     currentVel,
                     error
                 ))
@@ -167,9 +162,9 @@ class DrivetrainAutoTuner : LinearOpMode() {
             telemetry.addLine("------------------------------------------------------------------")
 
             if (currentState == State.COMPLETE) {
-                val arrayStr = motorScalars.joinToString(", ") { "%.3f".format(it) }
+                val arrayStr = motorPowers.joinToString(", ") { "%.3f".format(it) }
                 telemetry.addLine("TUNING COMPLETE!")
-                telemetry.addLine("Final Scalars: [$arrayStr]")
+                telemetry.addLine("Final Powers: [$arrayStr]")
             } else {
                 telemetry.addLine("Controls: A (Start Auto-Tune) | B (Emergency Stop)")
             }
@@ -179,7 +174,7 @@ class DrivetrainAutoTuner : LinearOpMode() {
             panelsTelemetry.addData("state", currentState.name)
             panelsTelemetry.addData("targetVel", targetVelocity)
             for (i in motorNames.indices) {
-                panelsTelemetry.addData("scalar_${motorNames[i]}", motorScalars[i])
+                panelsTelemetry.addData("power_${motorNames[i]}", motorPowers[i])
                 panelsTelemetry.addData("vel_${motorNames[i]}", abs(motors[i].velocity))
             }
             panelsTelemetry.update(telemetry)

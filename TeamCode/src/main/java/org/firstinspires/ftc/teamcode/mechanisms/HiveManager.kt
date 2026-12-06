@@ -7,7 +7,7 @@ import dev.nextftc.hardware.RobotController.hardwareMap
 import dev.nextftc.robot.Mechanism
 import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraCompatibilityManager
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName
-import org.firstinspires.ftc.robotcore.external.hardware.camera.controls.ExposureControl
+import org.firstinspires.ftc.teamcode.core.Dimensions.cellX
 import org.firstinspires.ftc.teamcode.core.PoseManager
 import org.firstinspires.ftc.teamcode.core.RobotHardware
 import org.firstinspires.ftc.vision.VisionPortal
@@ -15,17 +15,21 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor
 import kotlin.math.abs
 
+enum class HiveTagSide { AUDIENCE, SCORING }
+
 class HiveManager : Mechanism {
-    val HIVE_PITCH_THRESHOLD = 8.0
+    var HIVE_PITCH_THRESHOLD = 8.0
 
     var lastPitch = 0.0
+    var lastDetectedTagName = ""
+    var lastPitchThresholdUsed = HIVE_PITCH_THRESHOLD
     var hiveOnRight = true
 
     val isHiveUp: Boolean
-        get() = lastPitch < HIVE_PITCH_THRESHOLD
+        get() = lastPitch < lastPitchThresholdUsed
 
     val isHiveDown: Boolean
-        get() = lastPitch >= HIVE_PITCH_THRESHOLD
+        get() = lastPitch >= lastPitchThresholdUsed
 
     val targetTagFilter: Char
         get() = if (PoseManager.redAlliance) 'R' else 'B'
@@ -36,20 +40,12 @@ class HiveManager : Mechanism {
     var turretArducam: VisionPortal? = null
         private set
 
-    private var exposureConfigured = false
-
-    companion object {
-        const val VENDOR_ID_ARDUCAM = 0x0C45
-        const val PRODUCT_ID_ARDUCAM_OV9281 = 0x6366
-    }
-
     fun initVision() {
         closeVision()
-        exposureConfigured = false
 
         CameraCompatibilityManager.getInstance().addQuirk(
-            VENDOR_ID_ARDUCAM,
-            PRODUCT_ID_ARDUCAM_OV9281,
+            0x0C45, // Arducam Vendor ID
+            0x6366, // OV9281 Product ID
             CameraCompatibilityManager.Quirk.AVOID_LIB_USB_RESET_DEVICE
         )
 
@@ -76,39 +72,44 @@ class HiveManager : Mechanism {
         turretArducam?.close()
         turretArducam = null
         processor = null
-        exposureConfigured = false
     }
 
-    private fun configureExposureIfReady() {
-        if (exposureConfigured) return
-        val portal = turretArducam ?: return
-        val state = portal.cameraState
-        if (state == VisionPortal.CameraState.STREAMING || state == VisionPortal.CameraState.CAMERA_DEVICE_READY) {
-            try {
-                val exposureControl = portal.getCameraControl(ExposureControl::class.java)
-                if (exposureControl != null && exposureControl.isModeSupported(ExposureControl.Mode.ContinuousAuto)) {
-                    exposureControl.mode = ExposureControl.Mode.ContinuousAuto
-                    exposureConfigured = true
-                }
-            } catch (_: Exception) {
-            }
-        }
-    }
-
-    fun analyzeLatestFrame(): AprilTagClusterDetection? {
-        configureExposureIfReady()
+    fun analyzeLatestFrame(
+        alliance: Char? = null,
+        side: HiveTagSide? = null,
+        tagId: Int? = null,
+        tagName: String? = null,
+        pitchThreshold: Double = HIVE_PITCH_THRESHOLD
+    ): AprilTagClusterDetection? {
         val activeProcessor = processor ?: return null
         val detections = activeProcessor.detections ?: emptyList()
+
+        val targetAllianceChar = alliance ?: (if (PoseManager.redAlliance) 'R' else 'B')
+
         val clusterDetection = detections.filterIsInstance<AprilTagClusterDetection>()
             .firstOrNull { cluster ->
-                val name = cluster.metadata.name
-                val isMatchingAlliance = name.isNotEmpty() && name[0].equals(targetTagFilter, ignoreCase = true)
+                val meta = cluster.metadata
+                val name = meta?.name.orEmpty()
+
+                val isMatchingAlliance = name.isNotEmpty() && name[0].equals(targetAllianceChar, ignoreCase = true)
+                val isMatchingId = tagId == null || name.contains("$tagId")
+                val isMatchingName = tagName == null || name.contains(tagName, ignoreCase = true)
+
+                val isMatchingSide = when (side) {
+                    HiveTagSide.AUDIENCE -> name.contains("AUDIENCE", ignoreCase = true)
+                    HiveTagSide.SCORING -> name.contains("SCORING", ignoreCase = true)
+                    null -> true
+                }
+
                 val isRightSideUp = cluster.ftcPose?.let { abs(it.roll) < 90.0 } ?: true
-                isMatchingAlliance && isRightSideUp
+
+                isMatchingAlliance && isMatchingId && isMatchingName && isMatchingSide && isRightSideUp
             }
 
         if (clusterDetection?.ftcPose != null) {
             lastPitch = clusterDetection.ftcPose.pitch
+            lastDetectedTagName = clusterDetection.metadata?.name.orEmpty()
+            lastPitchThresholdUsed = pitchThreshold
         }
 
         return clusterDetection
@@ -122,17 +123,98 @@ class HiveManager : Mechanism {
         return result
     }
 
-    fun visionUpdate(): Command = instant {
-        analyzeLatestFrame()
-    }
+    /**
+     * One-line Command to check AprilTag detection by Alliance color & Side location.
+     * Requires explicit alliance ('R' or 'B') and side (HiveTagSide.SCORING or HiveTagSide.AUDIENCE).
+     *
+     * Usages:
+     * ```
+     * beaverRobot.hiveManager.checkHive('R', HiveTagSide.SCORING, 8.0)
+     * beaverRobot.hiveManager.checkHive('B', HiveTagSide.AUDIENCE, 10.0)
+     * ```
+     */
+    @JvmOverloads
+    fun checkHive(
+        alliance: Char,
+        side: HiveTagSide,
+        pitchThreshold: Double = 8.0,
+        pauseAfter: Boolean = false
+    ): Command = Command.build()
+        .setStart {
+            analyzeLatestFrame(
+                alliance = alliance,
+                side = side,
+                pitchThreshold = pitchThreshold
+            )
+            if (pauseAfter) {
+                turretArducam?.stopStreaming()
+            }
+        }
+        .requiring(this)
 
-    fun setHiveRight(): Command = instant { hiveOnRight = true }
-    fun setHiveLeft(): Command = instant { hiveOnRight = false }
-    fun flipHive(): Command = instant { hiveOnRight = !hiveOnRight }
+    /**
+     * One-line Command to check AprilTag detection by specific Tag ID.
+     *
+     * Usage:
+     * ```
+     * beaverRobot.hiveManager.checkHive(tagId = 4, pitchThreshold = 8.0)
+     * ```
+     */
+    @JvmOverloads
+    fun checkHive(
+        tagId: Int,
+        pitchThreshold: Double = 8.0,
+        pauseAfter: Boolean = false
+    ): Command = Command.build()
+        .setStart {
+            analyzeLatestFrame(
+                tagId = tagId,
+                pitchThreshold = pitchThreshold
+            )
+            if (pauseAfter) {
+                turretArducam?.stopStreaming()
+            }
+        }
+        .requiring(this)
+
+    /**
+     * One-line Command to check AprilTag detection by specific Tag Name.
+     *
+     * Usage:
+     * ```
+     * beaverRobot.hiveManager.checkHive(tagName = "R_AUDIENCE", pitchThreshold = 10.0)
+     * ```
+     */
+    @JvmOverloads
+    fun checkHive(
+        tagName: String,
+        pitchThreshold: Double = 8.0,
+        pauseAfter: Boolean = false
+    ): Command = Command.build()
+        .setStart {
+            analyzeLatestFrame(
+                tagName = tagName,
+                pitchThreshold = pitchThreshold
+            )
+            if (pauseAfter) {
+                turretArducam?.stopStreaming()
+            }
+        }
+        .requiring(this)
+
+    fun visionUpdate(): Command = Command.build()
+        .setStart {
+            analyzeLatestFrame()
+        }
+        .requiring(this)
+
+    fun setHiveRight(): Command = Command.build().setStart { hiveOnRight = true }.requiring(this)
+    fun setHiveLeft(): Command = Command.build().setStart { hiveOnRight = false }.requiring(this)
+    fun flipHive(): Command = Command.build().setStart { hiveOnRight = !hiveOnRight }.requiring(this)
 
     fun getTargetPose(): Pose {
-        val targetX = 57.7
-        val targetY = if (hiveOnRight) 51.6 else 144.0 - 51.6
+        val targetX = cellX
+        val targetY = if (hiveOnRight) 56.0 else 141.5 - 56.0
         return Pose(targetX, targetY, 0.0)
     }
 }

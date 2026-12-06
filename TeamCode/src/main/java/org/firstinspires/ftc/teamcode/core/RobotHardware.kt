@@ -10,7 +10,7 @@ enum class RobotHardware(val deviceName: String) {
     M_INTAKE("intake"),
 
     S_TURRET("turret"),
-    S_HOOD("hood"),
+    S_HOOD_1("hood1"),
     S_GATE("gate"),
     S_RAMP("ramp"),
 
@@ -26,7 +26,7 @@ enum class RobotHardware(val deviceName: String) {
 }
 
 enum class OctoquadPorts(val channel: Int) {
-    Q_SHOOTER(3),
+    Q_SHOOTER(7),
     Q_TRANSFER(6),
     Q_TURRET(0)
 }

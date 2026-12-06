@@ -39,8 +39,8 @@ class ShooterTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         driver.dpadUp.onTrue(robot.gate.close())
         driver.dpadDown.onTrue(robot.gate.open())
 
-        driver.dpadLeft.onTrue(robot.turretHood.adjustAngle(.05))
-        driver.dpadRight.onTrue(robot.turretHood.adjustAngle(-.05))
+        driver.dpadLeft.onTrue(robot.turretHood.adjustAngleCommand(.05))
+        driver.dpadRight.onTrue(robot.turretHood.adjustAngleCommand(-.05))
 
         driver.rightBumper.toggleOnTrue(robot.intake.intake())
 
@@ -71,7 +71,7 @@ class ShooterTuner(val robot: BeaverRobot) : NextOpMode(robot) {
             Shooter.targetVelocity = targetVel
         }
 
-        val currentVelocity = abs(robot.octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
+        val currentVelocity = abs(robot.shooter.getVelocity())
         val power = robot.shooter.motor.throttle
         val error = targetVel - currentVelocity
 
@@ -84,6 +84,5 @@ class ShooterTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         panelsTelemetry.addData("loopTime", loopTime)
         panelsTelemetry.update(telemetry)
     }
-
     private var lastTelemetryTime = 0.0
 }

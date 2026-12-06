@@ -82,7 +82,7 @@ class MotorTestTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             else -> robot.intake.motor.throttle = 0.0
         }
 
-        val shooterRpm = abs(robot.octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
+        val shooterRpm = abs(robot.shooter.getVelocity())
 
         telemetry.addData("Shooter", "Speed: %.2f | RPM: %.0f (Hold RT)", shooterSpeed, shooterRpm)
         telemetry.addData("Transfer", "Speed: %.2f (Hold LT)", transferSpeed)

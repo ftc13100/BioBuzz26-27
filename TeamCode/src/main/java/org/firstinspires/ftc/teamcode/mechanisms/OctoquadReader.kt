@@ -12,11 +12,8 @@ class OctoquadReader : Mechanism {
     var velocitySampleIntervalMs = 50
 
     init {
-        try {
-            octoquad.setAllVelocitySampleIntervals(velocitySampleIntervalMs)
-        } catch (e: Exception) {
-            // Ignore init failure if hardware is not yet connected during unit testing
-        }
+        try { octoquad.setAllVelocitySampleIntervals(velocitySampleIntervalMs) }
+        catch (e: Exception) {}
     }
 
     override fun periodic() {
@@ -29,7 +26,7 @@ class OctoquadReader : Mechanism {
 
     fun dataValid(): Boolean { return data.isDataValid() }
 
-    fun getRawVelocity(channel: Int): Short { return data.velocities[channel] }
+    fun getPosition(channel: Int): Int { return data.positions[channel] }
 
     fun getVelocity(channel: Int): Double {
         val samplesPerSec = 1000.0 / velocitySampleIntervalMs

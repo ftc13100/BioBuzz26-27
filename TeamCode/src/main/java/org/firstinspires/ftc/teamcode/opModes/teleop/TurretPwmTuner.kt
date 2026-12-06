@@ -5,6 +5,7 @@ import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
+import org.firstinspires.ftc.teamcode.core.OctoquadPorts
 
 @NextTeleop(name = "Turret PWM Control")
 class TurretPwmTuner(val robot: BeaverRobot) : NextOpMode(robot) {
@@ -48,6 +49,10 @@ class TurretPwmTuner(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     override fun periodic() {
+        robot.octoquadReader.readAll()
+        val turretTicks = robot.octoquadReader.data.positions[OctoquadPorts.Q_TURRET.channel]
+        val turretDegrees = (turretTicks / 8192.0) * 360.0
+
         applyPwm(targetPwmUs)
 
         val normalizedPosition = (targetPwmUs - minPwmUs) / (maxPwmUs - minPwmUs)
@@ -55,7 +60,10 @@ class TurretPwmTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         telemetry.addData("Target PWM", "%.1f µs (Middle = 1500.0 µs)".format(targetPwmUs))
         telemetry.addData("Normalized Position", "%.4f".format(normalizedPosition))
         telemetry.addData("PWM Limits", "%.1f µs - %.1f µs".format(minPwmUs, maxPwmUs))
-        telemetry.addLine()
+        telemetry.addLine("---------------------------------------------------------")
+        telemetry.addData("Turret Encoder Ticks", turretTicks)
+        telemetry.addData("Turret Position Angle", "%.1f°".format(turretDegrees))
+        telemetry.addLine("---------------------------------------------------------")
         telemetry.addLine("Controls:")
         telemetry.addLine("  D-Pad Up / Down: Coarse adjust (+/- 50 µs)")
         telemetry.addLine("  D-Pad Right / Left: Fine adjust (+/- 10 µs)")

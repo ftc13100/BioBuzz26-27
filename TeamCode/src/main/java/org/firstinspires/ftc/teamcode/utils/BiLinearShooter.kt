@@ -2,8 +2,6 @@ package org.firstinspires.ftc.teamcode.utils
 
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.Dimensions
-import kotlin.math.pow
-import kotlin.math.sqrt
 
 object BiLinearShooter {
 
@@ -17,17 +15,20 @@ object BiLinearShooter {
     )
 
     private val shortCornerData = arrayListOf(
-        DataPoint(0.0, 0.0, 500.0, 0.0)
+        DataPoint(7.5, 5.0, 1640.0, 0.58),
+        DataPoint(24.0, 24.0, 1500.0, 0.59),
+        DataPoint(24.0, 36.0, 1420.0, 0.62),
+        DataPoint(24.0, 24.0, 1500.0, 0.59),
+        DataPoint(48.0, 24.0, 1320.0, 0.65),
+        DataPoint(48.0, 5.0, 1450.0, 0.60)
     )
 
     private val farCornerHoleData = arrayListOf(
-        DataPoint(0.0, 0.0, 500.0, 0.0)
+        DataPoint(134.7, 5.0, 1630.0, 0.52),
+        DataPoint(120.0, 24.0, 1590.0, 0.55)
     )
 
     private var shotData = arrayListOf<DataPoint>()
-
-    private const val IDW_POWER = 2.0
-    private const val EPSILON = 1e-6
 
     fun generateTable() {
         shotData.clear()
@@ -55,38 +56,38 @@ object BiLinearShooter {
 
         val posX = if (hiveOnRight) x else -x
 
-        var distances = shotData.map { point ->
-            val dx = posX - point.x
+        var totalWeight = 0.0
+        var weightedVelSum = 0.0
+        var weightedAngleSum = 0.0
+
+        for (i in shotData.indices) {
+            val point = shotData[i]
+            val dx = if (hiveOnRight) (posX - point.x) else -(posX - point.x)
             val dy = y - point.y
-            sqrt(dx * dx + dy * dy)
-        }
+            val distSq = dx * dx + dy * dy
 
-        if (!hiveOnRight) {
-            distances = shotData.map { point ->
-                val dx = -(posX - point.x)
-                val dy = y - point.y
-                sqrt(dx * dx + dy * dy)
+            // Exact match check (distSq < EPSILON^2)
+            if (distSq < 1e-12) {
+                return ShotParameters(point.velocity, point.angle)
             }
+
+            // Weight = 1 / dist^2
+            val weight = 1.0 / distSq
+            totalWeight += weight
+            weightedVelSum += point.velocity * weight
+            weightedAngleSum += point.angle * weight
         }
 
-        val minDistance = distances.minOrNull() ?: 0.0
-        if (minDistance < EPSILON) {
-            val exactPoint = shotData[distances.indexOf(minDistance)]
-            return ShotParameters(exactPoint.velocity, exactPoint.angle)
-        }
+        if (totalWeight < 1e-9) return ShotParameters(0.0, 0.0)
 
-        val weights = distances.map { 1.0 / it.pow(IDW_POWER) }
-        val totalWeight = weights.sum()
-
-        val velocityInterp = shotData.zip(weights).sumOf { it.first.velocity * it.second } / totalWeight
-        val angleInterp = shotData.zip(weights).sumOf { it.first.angle * it.second } / totalWeight
-
-        return ShotParameters(velocityInterp, angleInterp)
+        return ShotParameters(
+            weightedVelSum / totalWeight,
+            weightedAngleSum / totalWeight
+        )
     }
 
     fun applyShot(params: ShotParameters, robot: BeaverRobot) {
-        robot.turretHood.targetPosition = params.angle
-        robot.turretHood.update().schedule()
-//        robot.shooter.spinAtSpeed(params.velocity + robot.shooter.manualOffset).schedule()
+        robot.turretHood.toPos(params.angle)
+        robot.shooter.spinAtSpeed(params.velocity).schedule() // manualOffset is automatically added inside Shooter.periodic()
     }
 }

@@ -13,7 +13,7 @@ import kotlin.math.abs
 @Configurable
 class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism {
     val motor = NextMotor(RobotHardware.M_SHOOTER.deviceName)
-    val compensatedMotor = VoltageCompensatingMotor(motor, nominalVoltage = 12.5)
+    val compensatedMotor = VoltageCompensatingMotor(motor, nominalVoltage = 13.25)
     val MAX_SPEED = 2000.0
 
     companion object {
@@ -24,12 +24,12 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
 
         @JvmField var bbThreshold = 80
 
-        @JvmField var kP = 0.0005
+        @JvmField var kP = 0.001
         @JvmField var kD = 0.0
-        @JvmField var kS = 0.18
-        @JvmField var kV = 0.00115
+        @JvmField var kS = 0.04
+        @JvmField var kV = 0.00038
         @JvmField var kA = 0.0
-        @JvmField var nominalVoltage = 12.5
+        @JvmField var nominalVoltage = 13.25
     }
 
     var useVoltageComp: Boolean
@@ -80,6 +80,8 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
         motor.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.FLOAT
     }
 
+    fun getVelocity(): Double {return octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel)}
+
     override fun periodic() {
         compensatedMotor.enabled = Shooter.useVoltageComp
 
@@ -92,20 +94,22 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
         }
 
         if (active) {
-            val currentVel = abs(octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
-            val error = targetVelocity - currentVel
+            if (!octoquadReader.dataValid()) return
+            val effectiveTarget = (targetVelocity + manualOffset).coerceIn(0.0, MAX_SPEED)
+            val currentVel = abs(getVelocity())
+            val error = effectiveTarget - currentVel
 
             val pidPower = motor.velocityPID.calculate(
-                reference = targetVelocity,
+                reference = effectiveTarget,
                 measured = currentVel
             )
-            val ffPower = motor.velocityFF.calculate(targetVelocity)
+            val ffPower = motor.velocityFF.calculate(effectiveTarget)
 
             val rawPower = if (Shooter.useBangBang) {
                 if (error > bbThreshold) {
                     1.0
                 } else if (error < (-bbThreshold)) {
-                    0.0
+                    -0.001
                 } else {
                     pidPower + ffPower
                 }
