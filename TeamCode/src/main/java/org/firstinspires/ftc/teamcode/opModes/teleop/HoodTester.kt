@@ -15,11 +15,11 @@ class HoodTester(val robot: BeaverRobot) : NextOpMode(robot) {
     override fun start() {
         val driver = CommandGamepad(gamepad1)
 
-        driver.dpadRight.onTrue(instant { manualAngle += 0.02 })
-        driver.dpadLeft.onTrue(instant { manualAngle -= 0.02 })
+        driver.dpadRight.onTrue(instant { manualAngle += 0.01 })
+        driver.dpadLeft.onTrue(instant { manualAngle -= 0.01 })
 
         driver.a.onTrue(instant {
-            robot.turretHood.toPos(manualAngle).schedule()
+            robot.turretHood.toPos(manualAngle)
         })
     }
 

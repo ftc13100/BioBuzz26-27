@@ -155,9 +155,9 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         driver.leftStickButton.onTrue(robot.shooter.stop())
 
         // Operator Controls
-        operator.dpadUp.onTrue(instant { robot.shooter.manualOffset += 10 })
-        operator.dpadDown.onTrue(instant { robot.shooter.manualOffset -= 10 })
-        operator.dpadRight.onTrue(instant { robot.turretHood.manualOffset += .05 })
-        operator.dpadLeft.onTrue(instant { robot.turretHood.manualOffset -= .05 })
+        operator.dpadUp.onTrue(instant { robot.shooter.manualOffset += 10.0 })
+        operator.dpadDown.onTrue(instant { robot.shooter.manualOffset -= 10.0 })
+        operator.dpadRight.onTrue(instant { robot.turretHood.manualOffset += .01 })
+        operator.dpadLeft.onTrue(instant { robot.turretHood.manualOffset -= .01 })
     }
 }

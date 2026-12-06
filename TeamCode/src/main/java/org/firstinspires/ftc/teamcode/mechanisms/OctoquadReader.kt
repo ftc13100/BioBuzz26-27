@@ -26,7 +26,7 @@ class OctoquadReader : Mechanism {
 
     fun dataValid(): Boolean { return data.isDataValid() }
 
-    fun getRawVelocity(channel: Int): Short { return data.velocities[channel] }
+    fun getPosition(channel: Int): Int { return data.positions[channel] }
 
     fun getVelocity(channel: Int): Double {
         val samplesPerSec = 1000.0 / velocitySampleIntervalMs

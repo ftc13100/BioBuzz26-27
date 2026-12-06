@@ -39,8 +39,8 @@ class ShooterTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         driver.dpadUp.onTrue(robot.gate.close())
         driver.dpadDown.onTrue(robot.gate.open())
 
-        driver.dpadLeft.onTrue(robot.turretHood.adjustAngle(.05))
-        driver.dpadRight.onTrue(robot.turretHood.adjustAngle(-.05))
+        driver.dpadLeft.onTrue(robot.turretHood.adjustAngleCommand(.05))
+        driver.dpadRight.onTrue(robot.turretHood.adjustAngleCommand(-.05))
 
         driver.rightBumper.toggleOnTrue(robot.intake.intake())
 

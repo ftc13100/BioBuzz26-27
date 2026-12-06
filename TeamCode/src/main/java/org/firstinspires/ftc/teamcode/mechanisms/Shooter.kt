@@ -93,14 +93,15 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
 
         if (active) {
             if (!octoquadReader.dataValid()) return
+            val effectiveTarget = (targetVelocity + manualOffset).coerceIn(0.0, MAX_SPEED)
             val currentVel = abs(octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
-            val error = targetVelocity - currentVel
+            val error = effectiveTarget - currentVel
 
             val pidPower = motor.velocityPID.calculate(
-                reference = targetVelocity,
+                reference = effectiveTarget,
                 measured = currentVel
             )
-            val ffPower = motor.velocityFF.calculate(targetVelocity)
+            val ffPower = motor.velocityFF.calculate(effectiveTarget)
 
             val rawPower = if (Shooter.useBangBang) {
                 if (error > bbThreshold) {

@@ -6,6 +6,7 @@ import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.PoseManager
+import org.firstinspires.ftc.teamcode.mechanisms.HiveTagSide
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection
 import kotlin.math.abs
@@ -109,6 +110,7 @@ class VisionTest(val robot: BeaverRobot) : NextOpMode(robot) {
                     val pitch = pose.pitch
                     val roll = pose.roll
                     val isUp = pitch < hm.HIVE_PITCH_THRESHOLD
+                    robot.hiveManager.checkHive('R', HiveTagSide.SCORING,8.0)
                     val isRightSideUp = abs(roll) < 90.0
                     telemetry.addData("  Hive Position", if (isUp) "UP (< 8.0 deg)" else "DOWN (>= 8.0 deg)")
                     telemetry.addData("  Orientation", if (isRightSideUp) "Right-Side Up (Roll: %.1f deg)".format(roll) else "Upside Down (Roll: %.1f deg)".format(roll))

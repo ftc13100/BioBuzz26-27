@@ -14,7 +14,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 class Turret(val follower: Follower, val hiveManager: HiveManager, val octoquadReader: OctoquadReader) : Mechanism {
-    val servo = NextServo(RobotHardware.S_TURRET.deviceName)
+    val servo = NextServo(RobotHardware.S_TURRET.deviceName, cacheTolerance = 0.0009)
     val LIMIT_LOW = 5.5
     val LIMIT_HIGH = 356.6
 
@@ -66,10 +66,10 @@ class Turret(val follower: Follower, val hiveManager: HiveManager, val octoquadR
         val targetAngleAV = targetAngleField + turretRobotAdj + (angularVel * kVF)
         toAngle(targetAngleAV + manualOffsetAngle)
 
-        relPos += octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel)
+        val turretVelocity = abs(octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel))
+        relPos = octoquadReader.getPosition(OctoquadPorts.Q_TURRET.channel).toDouble()
 
-        if (octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel) < 100) targetReached = true
-        else targetReached = false
+        targetReached = turretVelocity < 100
     }
 
     fun toAngle(angle: Double) {
