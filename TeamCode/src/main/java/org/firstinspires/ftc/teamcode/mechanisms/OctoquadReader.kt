@@ -12,11 +12,8 @@ class OctoquadReader : Mechanism {
     var velocitySampleIntervalMs = 50
 
     init {
-        try {
-            octoquad.setAllVelocitySampleIntervals(velocitySampleIntervalMs)
-        } catch (e: Exception) {
-            // Ignore init failure if hardware is not yet connected during unit testing
-        }
+        try { octoquad.setAllVelocitySampleIntervals(velocitySampleIntervalMs) }
+        catch (e: Exception) {}
     }
 
     override fun periodic() {

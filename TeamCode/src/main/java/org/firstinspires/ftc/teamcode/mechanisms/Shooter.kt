@@ -13,8 +13,8 @@ import kotlin.math.abs
 @Configurable
 class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism {
     val motor = NextMotor(RobotHardware.M_SHOOTER.deviceName)
-    val compensatedMotor = VoltageCompensatingMotor(motor, nominalVoltage = 13.25)
-    val MAX_SPEED = 1900.0
+    val compensatedMotor = VoltageCompensatingMotor(motor, nominalVoltage = 13.0)
+    val MAX_SPEED = 2000.0
 
     companion object {
         @JvmField var useVoltageComp = true
@@ -27,9 +27,9 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
         @JvmField var kP = 0.001
         @JvmField var kD = 0.0
         @JvmField var kS = 0.18
-        @JvmField var kV = 0.000345
+        @JvmField var kV = 0.00029
         @JvmField var kA = 0.0
-        @JvmField var nominalVoltage = 13.25
+        @JvmField var nominalVoltage = 13.0
     }
 
     var useVoltageComp: Boolean
@@ -92,6 +92,7 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
         }
 
         if (active) {
+            if (!octoquadReader.dataValid()) return
             val currentVel = abs(octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
             val error = targetVelocity - currentVel
 
@@ -105,7 +106,7 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
                 if (error > bbThreshold) {
                     1.0
                 } else if (error < (-bbThreshold)) {
-                    0.0
+                    -0.001
                 } else {
                     pidPower + ffPower
                 }
