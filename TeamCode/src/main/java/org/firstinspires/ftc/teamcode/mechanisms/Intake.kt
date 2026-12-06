@@ -17,7 +17,7 @@ class Intake : Mechanism {
     }
 
     fun intake(): Command = Command.build()
-        .setStart { motor.throttle = 1.0 }
+        .setStart { motor.throttle = 0.8 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 
@@ -27,7 +27,7 @@ class Intake : Mechanism {
         .requiring(this)
 
     fun outtake(): Command = Command.build()
-        .setStart { motor.throttle = -1.0 }
+        .setStart { motor.throttle = -0.8 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 

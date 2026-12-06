@@ -34,7 +34,7 @@ class Transfer : Mechanism {
         .requiring(this)
 
     fun shoot(): Command = Command.build()
-        .setStart { motor.throttle = 1.0 }
+        .setStart { motor.throttle = 0.8 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 
