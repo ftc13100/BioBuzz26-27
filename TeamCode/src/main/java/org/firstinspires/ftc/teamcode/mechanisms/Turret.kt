@@ -24,7 +24,7 @@ class Turret(val follower: Follower, val hiveManager: HiveManager, val octoquadR
     var angularVel = 0.0
 
     @JvmField var goalTrackingActive = false
-    @JvmField var kVF = -6.0
+    @JvmField var kVF = -0.0
     @JvmField var TURRET_OFFSET = 2.6
     @JvmField var manualOffsetAngle: Double = 0.0
 
