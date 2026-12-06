@@ -71,7 +71,7 @@ class ShooterTuner(val robot: BeaverRobot) : NextOpMode(robot) {
             Shooter.targetVelocity = targetVel
         }
 
-        val currentVelocity = abs(robot.octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
+        val currentVelocity = abs(robot.shooter.getVelocity())
         val power = robot.shooter.motor.throttle
         val error = targetVel - currentVelocity
 
@@ -84,6 +84,5 @@ class ShooterTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         panelsTelemetry.addData("loopTime", loopTime)
         panelsTelemetry.update(telemetry)
     }
-
     private var lastTelemetryTime = 0.0
 }

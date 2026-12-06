@@ -80,6 +80,8 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
         motor.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.FLOAT
     }
 
+    fun getVelocity(): Double {return motor.encoderVelocity.magnitude}
+
     override fun periodic() {
         compensatedMotor.enabled = Shooter.useVoltageComp
 
@@ -94,7 +96,7 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
         if (active) {
             if (!octoquadReader.dataValid()) return
             val effectiveTarget = (targetVelocity + manualOffset).coerceIn(0.0, MAX_SPEED)
-            val currentVel = abs(octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel))
+            val currentVel = abs(getVelocity())
             val error = effectiveTarget - currentVel
 
             val pidPower = motor.velocityPID.calculate(

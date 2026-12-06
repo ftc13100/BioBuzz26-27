@@ -15,11 +15,17 @@ object BiLinearShooter {
     )
 
     private val shortCornerData = arrayListOf(
-        DataPoint(0.0, 0.0, 500.0, 0.0)
+        DataPoint(7.5, 5.0, 1640.0, 0.58),
+        DataPoint(24.0, 24.0, 1500.0, 0.59),
+        DataPoint(24.0, 36.0, 1420.0, 0.62),
+        DataPoint(24.0, 24.0, 1500.0, 0.59),
+        DataPoint(48.0, 24.0, 1320.0, 0.65),
+        DataPoint(48.0, 5.0, 1450.0, 0.60)
     )
 
     private val farCornerHoleData = arrayListOf(
-        DataPoint(0.0, 0.0, 500.0, 0.0)
+        DataPoint(134.7, 5.0, 1630.0, 0.52),
+        DataPoint(120.0, 24.0, 1590.0, 0.55)
     )
 
     private var shotData = arrayListOf<DataPoint>()
@@ -81,7 +87,7 @@ object BiLinearShooter {
     }
 
     fun applyShot(params: ShotParameters, robot: BeaverRobot) {
-        robot.turretHood.targetPosition = params.angle
-        robot.shooter.spinAtSpeed(params.velocity) // manualOffset is automatically added inside Shooter.periodic()
+        robot.turretHood.toPos(params.angle)
+        robot.shooter.spinAtSpeed(params.velocity).schedule() // manualOffset is automatically added inside Shooter.periodic()
     }
 }

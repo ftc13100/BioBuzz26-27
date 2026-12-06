@@ -12,7 +12,7 @@ class TurretHood : Mechanism {
     var manualOffset = 0.0
 
     val ANGLE_MIN = 0.52
-    val ANGLE_MAX = 0.62
+    val ANGLE_MAX = 0.67
 
     override fun periodic() {
         servo.position = (targetPosition + manualOffset).coerceIn(ANGLE_MIN, ANGLE_MAX)

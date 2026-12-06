@@ -38,7 +38,6 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     override fun start() {
-        robot.shooter.spinAtSpeed(1500.0).schedule()
     }
 
     override fun periodic() {
@@ -67,7 +66,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
                 robot.turret.turretY,
                 robot.hiveManager.hiveOnRight
             )
-            //    BiLinearShooter.applyShot(shot, robot)
+            BiLinearShooter.applyShot(shot, robot)
         }
 
         robot.updateFollower()
@@ -77,7 +76,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
             telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
             telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
-            telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel), robot.shooter.targetVelocity + robot.shooter.manualOffset))
+            telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
             telemetry.addData("Hood Pos", "%.3f".format(robot.turretHood.targetPosition + robot.turretHood.manualOffset))
 //            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
 //            telemetry.addData("Min Loop Time", "%.2f ms".format(minLoopTime))
