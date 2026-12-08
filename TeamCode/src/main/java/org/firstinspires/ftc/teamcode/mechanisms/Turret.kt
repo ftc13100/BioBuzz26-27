@@ -54,7 +54,7 @@ class Turret(val follower: Follower, val hiveManager: HiveManager, val octoquadR
         turretX = robotPose.x() + TURRET_OFFSET * cos(robotPose.heading())
         turretY = robotPose.y() + TURRET_OFFSET * sin(robotPose.heading())
 
-        val goal = hiveManager.getTargetPose()
+        val goal = hiveManager.getTargetPose(follower.pose().x())
 
         val dx = goal.x() - turretX
         val dy = goal.y() - turretY
