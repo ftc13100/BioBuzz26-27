@@ -7,6 +7,7 @@ import dev.nextftc.hardware.RobotController.hardwareMap
 import dev.nextftc.robot.Mechanism
 import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraCompatibilityManager
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName
+import org.firstinspires.ftc.teamcode.core.Dimensions
 import org.firstinspires.ftc.teamcode.core.Dimensions.cellX
 import org.firstinspires.ftc.teamcode.core.PoseManager
 import org.firstinspires.ftc.teamcode.core.RobotHardware
@@ -212,8 +213,8 @@ class HiveManager : Mechanism {
     fun setHiveLeft(): Command = Command.build().setStart { hiveOnRight = false }.requiring(this)
     fun flipHive(): Command = Command.build().setStart { hiveOnRight = !hiveOnRight }.requiring(this)
 
-    fun getTargetPose(): Pose {
-        val targetX = cellX
+    fun getTargetPose(robotX: Double): Pose {
+        val targetX = if (robotX > Dimensions.fieldLength - 48) cellX - 3.0 else cellX
         val targetY = if (hiveOnRight) 56.0 else 141.5 - 56.0
         return Pose(targetX, targetY, 0.0)
     }
