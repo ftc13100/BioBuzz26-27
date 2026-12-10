@@ -157,5 +157,8 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         operator.dpadDown.onTrue(instant { robot.shooter.manualOffset -= 10.0 })
         operator.dpadRight.onTrue(instant { robot.hood.manualOffset += .01 })
         operator.dpadLeft.onTrue(instant { robot.hood.manualOffset -= .01 })
+
+        operator.a.toggleOnTrue(instant { robot.ramp.switchPosition() })
+        operator.x.toggleOnTrue(instant { robot.shooter.spinAtSpeed(1400.0) })
     }
 }

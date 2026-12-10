@@ -5,7 +5,7 @@ import org.firstinspires.ftc.teamcode.utils.PoseUtils
 object PoseManager {
     val center = Pose(0.0, 0.0, 0.0)
     val d = Dimensions
-    val masterResetPose = Pose(d.robotLengthCenterIntake, d.robotWidthCenter, Math.toRadians(180.0))
+    val masterResetPose = Pose(86.2, 11.5, Math.toRadians(270.0))
     var EndPose: Pose = Pose(72.0,72.0,Math.toRadians(90.0))
     var redAlliance = true
 
