@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.utils
 
+import android.provider.ContactsContract
 import com.bylazar.pinger.Data
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.Dimensions
@@ -20,6 +21,7 @@ object BiLinearShooter {
         DataPoint(72.0, 6.0, 1410.0, 0.6),
         DataPoint(84.0, 6.0, 1440.0, 0.6),
         DataPoint(95.0, 24.0, 1420.0, 0.62),
+        DataPoint(107.5, 8.0, 1540.0, 0.58),
         DataPoint(119.0, 24.0, 1580.0, 0.58),
         DataPoint(119.0, 6.0, 1560.0, 0.56),
     )
@@ -30,7 +32,7 @@ object BiLinearShooter {
         DataPoint(59.7, 8.4, 1380.0, 0.64),
         // Furthest Corner
         DataPoint(134.7, 5.0, 1630.0, 0.52),
-        DataPoint(120.0, 24.0, 1590.0, 0.55)
+        DataPoint(136.5, 24.0, 1620.0, 0.58)
     )
 
     private var shotData = arrayListOf<DataPoint>()
