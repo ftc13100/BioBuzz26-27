@@ -28,7 +28,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         robot.follower.setPose(PoseManager.EndPose)
         buildDriverControls()
         BiLinearShooter.generateTable()
-
+        robot.follower.stop()
         robot.turret.trackTarget()
 
         robot.gate.close().schedule()

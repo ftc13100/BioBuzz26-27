@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.core.RobotHardware
 class TurretHood : Mechanism {
     val servo = NextServo(RobotHardware.S_HOOD_1.deviceName, cacheTolerance = 0.0005)
 
+
     var targetPosition = 0.52
     var manualOffset = 0.0
 
@@ -18,7 +19,8 @@ class TurretHood : Mechanism {
         servo.position = (targetPosition + manualOffset).coerceIn(ANGLE_MIN, ANGLE_MAX)
     }
 
-    fun toPos(pos: Double) {
+
+    fun toPos(pos: Double) = instant {
         targetPosition = pos.coerceIn(ANGLE_MIN, ANGLE_MAX)
     }
 
