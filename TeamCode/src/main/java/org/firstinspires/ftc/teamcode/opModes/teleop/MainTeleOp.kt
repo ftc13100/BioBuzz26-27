@@ -57,8 +57,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
         robot.octoquadReader.readAll()
 
-        if (robot.follower.pose().y() > 72.0) robot.hiveManager.hiveOnRight = false
-        else robot.hiveManager.hiveOnRight = true
+        robot.hiveManager.updateHivePosition(robot.follower.pose())
 
         if (robot.turret.goalTrackingActive) {
             val shot = BiLinearShooter.getShot(
@@ -82,21 +81,21 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             telemetry.addData("Target Pos", robot.hiveManager.getTargetPose(robot.follower.pose().x()))
             telemetry.addData("LoopTime (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(loopTime, minLoopTime, maxLoopTime))
             telemetry.update()
-
-            logger.log(
-                "time" to System.currentTimeMillis() - startSystemTime,
-                "posX" to robot.follower.pose().x(),
-                "posY" to robot.follower.pose().y(),
-                "heading" to robot.follower.pose().heading(),
-                "shooterTarget" to robot.shooter.targetVelocity,
-                "shooterActual" to robot.shooter.getVelocity(),
-                "shooterThrottle" to robot.shooter.motor.throttle,
-                "turretTargetAngle" to robot.turret.targetAngleRobotRef,
-                "turretRelPosition" to robot.turret.relPos,
-                "turretVelocity" to robot.octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel),
-                "transferVelocity" to robot.octoquadReader.getVelocity(OctoquadPorts.Q_TRANSFER.channel)
-            )
         }
+
+        logger.log(
+            "time" to System.currentTimeMillis() - startSystemTime,
+            "posX" to robot.follower.pose().x(),
+            "posY" to robot.follower.pose().y(),
+            "heading" to robot.follower.pose().heading(),
+            "shooterTarget" to robot.shooter.targetVelocity,
+            "shooterActual" to robot.shooter.getVelocity(),
+            "shooterThrottle" to robot.shooter.motor.throttle,
+            "turretTargetAngle" to robot.turret.targetAngleRobotRef,
+            "turretRelPosition" to robot.turret.relPos,
+            "turretVelocity" to robot.octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel),
+            "transferVelocity" to robot.octoquadReader.getVelocity(OctoquadPorts.Q_TRANSFER.channel)
+        )
     }
 
     override fun end() {
@@ -127,8 +126,8 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
         driver.rightBumper.toggleOnTrue(robot.intake.outtake())
 
-//        driver.rightTrigger.isOver(0.5)
-//            .toggleOnTrue(instant { robot.follower.setPose(PoseManager.getResetPose(robot.follower.pose())) })
+        driver.rightTrigger.isOver(0.5)
+            .toggleOnTrue(instant { robot.follower.setPose(PoseManager.getResetPose(robot.follower.pose())) })
 
         driver.leftTrigger.isOver(0.2)
             .toggleOnTrue(parallel(
