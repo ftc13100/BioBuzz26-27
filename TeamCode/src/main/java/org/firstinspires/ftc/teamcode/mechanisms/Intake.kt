@@ -16,16 +16,25 @@ class Intake : Mechanism {
         motor.direction = NextMotor.Direction.REVERSE
     }
 
+
     fun intake(): Command = Command.build()
         .setStart { motor.throttle = 0.9 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
+
 
     fun intakeShoot(): Command = Command.build()
         .setStart { motor.throttle = 0.6 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 
+    fun intakeAuto(): Command = instant {
+        motor.throttle = 0.9
+    }.requiring(this)
+
+    fun stopAuto(): Command = instant {
+        motor.throttle = 0.0
+    }.requiring(this)
     fun outtake(): Command = Command.build()
         .setStart { motor.throttle = -0.4 }
         .setEnd { _ -> motor.throttle = 0.0 }

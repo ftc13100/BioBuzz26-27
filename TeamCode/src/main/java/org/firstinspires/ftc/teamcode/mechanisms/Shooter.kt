@@ -135,7 +135,10 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
             ready = false
             timer.reset()
         }
+        .setDone { ready || timer.seconds() > 1.5 }
         .requiring(this)
+
+
 
     fun stop(): Command = instant {
         active = false

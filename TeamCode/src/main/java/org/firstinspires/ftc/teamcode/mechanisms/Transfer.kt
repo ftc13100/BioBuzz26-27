@@ -40,6 +40,19 @@ class Transfer : Mechanism {
 
     fun stop(): Command = instant { motor.throttle = 0.0 }
 
+
+    fun shootAuto(): Command = instant {
+        motor.throttle = 0.45
+    }.requiring(this)
+
+    fun slowInAuto(): Command = instant {
+        motor.throttle = 0.4
+    }.requiring(this)
+
+    fun stopAuto(): Command = instant {
+        motor.throttle = 0.0
+    }.requiring(this)
+
     fun getBallCount(): Int {
         var count = 0
 //        for (beambreak in beambreaks) if (beambreak.state) count++
