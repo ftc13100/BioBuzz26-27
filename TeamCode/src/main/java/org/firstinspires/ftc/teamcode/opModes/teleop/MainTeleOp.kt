@@ -7,7 +7,6 @@ import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
-import org.firstinspires.ftc.teamcode.core.OctoquadPorts
 import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
 import org.firstinspires.ftc.teamcode.utils.BeaverLogger
 import org.firstinspires.ftc.teamcode.core.PoseManager
@@ -55,8 +54,6 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         if (loopTime > maxLoopTime) maxLoopTime = loopTime
         if (loopTime < minLoopTime) minLoopTime = loopTime
 
-        robot.octoquadReader.readAll()
-
         robot.hiveManager.updateHivePosition(robot.follower.pose())
 
         if (robot.turret.goalTrackingActive) {
@@ -93,8 +90,8 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             "shooterThrottle" to robot.shooter.motor.throttle,
             "turretTargetAngle" to robot.turret.targetAngleRobotRef,
             "turretRelPosition" to robot.turret.relPos,
-            "turretVelocity" to robot.octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel),
-            "transferVelocity" to robot.octoquadReader.getVelocity(OctoquadPorts.Q_TRANSFER.channel)
+            "turretVelocity" to robot.turret.encoder.encoderVelocity.magnitude,
+            "transferVelocity" to robot.transfer.encoder.encoderVelocity.magnitude
         )
     }
 

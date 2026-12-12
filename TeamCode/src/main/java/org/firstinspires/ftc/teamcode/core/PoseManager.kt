@@ -21,15 +21,12 @@ object PoseManager {
 //        Pose(d.robotWidthCenter, d.distanceFlowerEdgeFieldRightCorner + d.flowerLength + d.robotLengthCenterIntake, Math.toRadians(270.0)),
 //    )
 //
-    var resetPoses = ArrayList<Pose>()
-
-    init {
-        var rotation = 0.0
-        for (i in 1..4) {
-            resetPoses.add(PoseUtils.rotatePose(masterResetPose, center, rotation))
-        }
-        rotation += Math.PI / 2
-    }
+    var resetPoses = arrayListOf(
+        Pose(86.2, 11.5, Math.toRadians(270.0)),
+        Pose(130.0, 86.2, Math.toRadians(0.0)),
+        Pose(55.3, 130.0, Math.toRadians(90.0)),
+        Pose(11.5, 55.3, Math.toRadians(180.0))
+    )
 
     fun getResetPose(robotPose: Pose): Pose {
         var closestPose = resetPoses[0]

@@ -1,20 +1,18 @@
 package org.firstinspires.ftc.teamcode.mechanisms
 
 import com.pedropathing.follower.Follower
-import com.qualcomm.robotcore.robot.Robot
 import dev.nextftc.hardware.actuators.NextMotor
 import dev.nextftc.hardware.actuators.NextServo
 import dev.nextftc.robot.Mechanism
-import org.firstinspires.ftc.teamcode.core.OctoquadPorts
 import org.firstinspires.ftc.teamcode.core.RobotHardware
-import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
-class Turret(val follower: Follower, val hiveManager: HiveManager, val octoquadReader: OctoquadReader) : Mechanism {
+class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     val servo = NextServo(RobotHardware.S_TURRET.deviceName, cacheTolerance = 0.0009)
+    val encoder = NextMotor(RobotHardware.Q_TURRET.deviceName)
     val LIMIT_LOW = 6.1
     val LIMIT_HIGH = 356.6
 
@@ -66,8 +64,8 @@ class Turret(val follower: Follower, val hiveManager: HiveManager, val octoquadR
         val targetAngleAV = targetAngleField + turretRobotAdj + (angularVel * kVF)
         toAngle(targetAngleAV + manualOffsetAngle)
 
-        val turretVelocity = abs(octoquadReader.getVelocity(OctoquadPorts.Q_TURRET.channel))
-        relPos = octoquadReader.getPosition(OctoquadPorts.Q_TURRET.channel).toDouble()
+        val turretVelocity = abs(encoder.encoderVelocity.magnitude)
+        relPos += turretVelocity
 
         targetReached = turretVelocity < 100
     }

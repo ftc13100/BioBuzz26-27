@@ -19,14 +19,11 @@ enum class RobotHardware(val deviceName: String) {
     D_BEAM_BREAK_3("beam3"),
     D_BEAM_BREAK_4("beam4"),
 
-    I2C_OCTOQUAD("octoquad"),
+    I2C_PINPOINT("octoquad"),
 
     CAM_TURRET("arducam"),
-    CAM_LL("limelight")
-}
+    CAM_LL("limelight"),
 
-enum class OctoquadPorts(val channel: Int) {
-    Q_SHOOTER(7),
-    Q_TRANSFER(6),
-    Q_TURRET(0)
+    Q_TRANSFER("frontRight"),
+    Q_TURRET("backRight"),
 }

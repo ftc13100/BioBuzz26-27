@@ -5,7 +5,6 @@ import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
-import org.firstinspires.ftc.teamcode.core.OctoquadPorts
 import kotlin.math.abs
 
 @NextTeleop(name = "Playable Motor Test")
@@ -58,8 +57,6 @@ class MotorTestTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             -gamepad1.right_stick_x.toDouble()
         )
         robot.updateFollower()
-
-        robot.octoquadReader.readAll()
 
         // Shooter run on Right Trigger
         if (gamepad1.right_trigger > 0.1) {

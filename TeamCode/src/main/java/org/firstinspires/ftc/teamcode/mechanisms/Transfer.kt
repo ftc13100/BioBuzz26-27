@@ -10,6 +10,7 @@ import kotlin.math.abs
 
 class Transfer : Mechanism {
     val motor = NextMotor(RobotHardware.M_TRANSFER.deviceName)
+    val encoder = NextMotor(RobotHardware.Q_TRANSFER.deviceName)
 //    val beambreaks = arrayOf(
 //        hardwareMap.get(DigitalChannel::class.java, RobotHardware.D_BEAM_BREAK_1.deviceName),
 //        hardwareMap.get(DigitalChannel::class.java, RobotHardware.D_BEAM_BREAK_2.deviceName),
@@ -34,7 +35,7 @@ class Transfer : Mechanism {
         .requiring(this)
 
     fun shoot(): Command = Command.build()
-        .setStart { motor.throttle = 0.6 }
+        .setStart { motor.throttle = 0.5 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 
