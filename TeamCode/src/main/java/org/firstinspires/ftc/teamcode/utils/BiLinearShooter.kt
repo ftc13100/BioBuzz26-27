@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.utils
 
+import android.provider.ContactsContract
+import com.bylazar.pinger.Data
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.Dimensions
 
@@ -15,17 +17,22 @@ object BiLinearShooter {
     )
 
     private val shortCornerData = arrayListOf(
-        DataPoint(7.5, 5.0, 1640.0, 0.58),
-        DataPoint(24.0, 24.0, 1500.0, 0.59),
-        DataPoint(24.0, 36.0, 1420.0, 0.62),
-        DataPoint(24.0, 24.0, 1500.0, 0.59),
-        DataPoint(48.0, 24.0, 1320.0, 0.65),
-        DataPoint(48.0, 5.0, 1450.0, 0.60)
+        DataPoint(72.0, 24.0, 1320.0, 0.65),
+        DataPoint(72.0, 6.0, 1410.0, 0.6),
+        DataPoint(84.0, 6.0, 1440.0, 0.6),
+        DataPoint(95.0, 24.0, 1420.0, 0.62),
+        DataPoint(107.5, 8.0, 1540.0, 0.58),
+        DataPoint(119.0, 24.0, 1580.0, 0.58),
+        DataPoint(119.0, 6.0, 1560.0, 0.56),
     )
 
-    private val farCornerHoleData = arrayListOf(
+    private val constantData = arrayListOf(
+        // Line of Reflection
+        DataPoint(59.7, 24.0, 1360.0, 0.65),
+        DataPoint(59.7, 8.4, 1380.0, 0.64),
+        // Furthest Corner
         DataPoint(134.7, 5.0, 1630.0, 0.52),
-        DataPoint(120.0, 24.0, 1590.0, 0.55)
+        DataPoint(136.5, 24.0, 1620.0, 0.58)
     )
 
     private var shotData = arrayListOf<DataPoint>()
@@ -40,7 +47,7 @@ object BiLinearShooter {
             shotData.add(DataPoint((2.0 * Dimensions.cellX - x), y, velocity, angle))
         }
 
-        shotData.addAll(farCornerHoleData)
+        shotData.addAll(constantData)
 
         // Mirror everything
         for (i in shotData.indices) {
@@ -87,7 +94,7 @@ object BiLinearShooter {
     }
 
     fun applyShot(params: ShotParameters, robot: BeaverRobot) {
-        robot.turretHood.toPos(params.angle)
-        robot.shooter.spinAtSpeed(params.velocity).schedule() // manualOffset is automatically added inside Shooter.periodic()
+        robot.hood.toPos(params.angle)
+        robot.shooter.spinAtSpeed(params.velocity).schedule()
     }
 }

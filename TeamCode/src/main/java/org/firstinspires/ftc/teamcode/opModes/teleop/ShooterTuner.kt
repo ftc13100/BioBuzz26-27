@@ -3,13 +3,11 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop
 import com.bylazar.configurables.PanelsConfigurables
 import com.bylazar.configurables.annotations.Configurable
 import com.bylazar.telemetry.PanelsTelemetry
-import com.pedropathing.ivy.commands.Commands.instant
 import com.pedropathing.ivy.groups.Groups.parallel
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
-import org.firstinspires.ftc.teamcode.core.OctoquadPorts
 import org.firstinspires.ftc.teamcode.mechanisms.Shooter
 import kotlin.math.abs
 
@@ -39,8 +37,8 @@ class ShooterTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         driver.dpadUp.onTrue(robot.gate.close())
         driver.dpadDown.onTrue(robot.gate.open())
 
-        driver.dpadLeft.onTrue(robot.turretHood.adjustAngleCommand(.05))
-        driver.dpadRight.onTrue(robot.turretHood.adjustAngleCommand(-.05))
+        driver.dpadLeft.onTrue(robot.hood.adjustAngleCommand(.05))
+        driver.dpadRight.onTrue(robot.hood.adjustAngleCommand(-.05))
 
         driver.rightBumper.toggleOnTrue(robot.intake.intake())
 

@@ -7,6 +7,7 @@ import dev.nextftc.hardware.RobotController.hardwareMap
 import dev.nextftc.robot.Mechanism
 import org.firstinspires.ftc.robotcore.external.hardware.camera.CameraCompatibilityManager
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName
+import org.firstinspires.ftc.teamcode.core.Dimensions
 import org.firstinspires.ftc.teamcode.core.Dimensions.cellX
 import org.firstinspires.ftc.teamcode.core.PoseManager
 import org.firstinspires.ftc.teamcode.core.RobotHardware
@@ -19,7 +20,7 @@ enum class HiveTagSide { AUDIENCE, SCORING }
 
 class HiveManager : Mechanism {
     var HIVE_PITCH_THRESHOLD = 8.0
-
+    val HIVE_FLIP_THRESHOLD = 15.0
     var lastPitch = 0.0
     var lastDetectedTagName = ""
     var lastPitchThresholdUsed = HIVE_PITCH_THRESHOLD
@@ -212,8 +213,23 @@ class HiveManager : Mechanism {
     fun setHiveLeft(): Command = Command.build().setStart { hiveOnRight = false }.requiring(this)
     fun flipHive(): Command = Command.build().setStart { hiveOnRight = !hiveOnRight }.requiring(this)
 
-    fun getTargetPose(): Pose {
-        val targetX = cellX
+    fun updateHivePosition(robotPose: Pose) {
+        if (hiveOnRight && robotPose.y() > (72.0 + HIVE_FLIP_THRESHOLD)) hiveOnRight = false
+        else if (!hiveOnRight && robotPose.y() < (72.0 - HIVE_FLIP_THRESHOLD)) hiveOnRight = true
+    }
+
+    private val xOffsetSteps = listOf(
+        0.0 to 1.0,
+        (24.0) to 0.0,
+        (Dimensions.fieldLength - 30.0) to -2.0
+    )
+
+    fun getTargetPose(robotX: Double): Pose {
+        val offset = xOffsetSteps
+            .lastOrNull { (minX, _) -> robotX >= minX }
+            ?.second ?: 0.0
+
+        val targetX = cellX + offset
         val targetY = if (hiveOnRight) 56.0 else 141.5 - 56.0
         return Pose(targetX, targetY, 0.0)
     }
