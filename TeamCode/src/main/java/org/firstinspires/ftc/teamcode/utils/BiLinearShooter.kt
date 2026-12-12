@@ -15,36 +15,21 @@ object BiLinearShooter {
     )
 
     private val shortCornerData = arrayListOf(
-        DataPoint(72.0, 24.0, 1320.0, 0.65),
-        DataPoint(72.0, 6.0, 1410.0, 0.6),
-        DataPoint(84.0, 6.0, 1440.0, 0.6),
-        DataPoint(95.0, 24.0, 1420.0, 0.62),
-        DataPoint(107.5, 8.0, 1540.0, 0.58),
-        DataPoint(119.0, 24.0, 1580.0, 0.58),
-        DataPoint(119.0, 6.0, 1560.0, 0.56),
-    )
-
-    private val constantData = arrayListOf(
-        // Line of Reflection
-        DataPoint(57.05,7.15,1410.0,.619),
-        DataPoint(54.95,24.15,1370.0,.654),
         DataPoint(64.05,23.55,1340.0,.661),
         DataPoint(74.75,7.05,1470.0,.585),
         DataPoint(94.4,23.7,1460.0,.59),
         DataPoint(86.3,6.8,1500.0,.581),
         DataPoint(106.6,21.9,1540.0,.567),
         DataPoint(122.4,22.7,1570.0,.582),
-
-
-
-
-
-
-//        DataPoint(59.7, 24.0, 1360.0, 0.65),
-//        DataPoint(59.7, 8.4, 1380.0, 0.64),
-//        // Furthest Corner
-//        DataPoint(134.7, 5.0, 1630.0, 0.52),
-//        DataPoint(136.5, 24.0, 1620.0, 0.58)
+        DataPoint(79.5,12.5,1460.0,.584),
+        DataPoint(57.05,7.15,1410.0,.619),
+        DataPoint(80.3,23.0,1410.0,.606),
+        DataPoint(70.6,14.5,1450.0,.598),
+        DataPoint(89.6,18.1,1510.0,.572),
+        DataPoint(60.9,16.2,1380.0,.633),
+        DataPoint(80.3,23.0,1410.0,.606),
+        DataPoint(104.3,10.7,1580.0,.565),
+        DataPoint(119.5,8.9,1640.0,.564),
     )
 
     private var shotData = arrayListOf<DataPoint>()
@@ -59,12 +44,10 @@ object BiLinearShooter {
             shotData.add(DataPoint((2.0 * Dimensions.cellX - x), y, velocity, angle))
         }
 
-        shotData.addAll(constantData)
-
         // Mirror everything
         for (i in shotData.indices) {
             val (x, y, velocity, angle) = shotData[i]
-            shotData.add(DataPoint(x, 144 - y, velocity, angle))
+            shotData.add(DataPoint(x, 141.5 - y, velocity, angle))
         }
     }
 
@@ -106,7 +89,7 @@ object BiLinearShooter {
     }
 
     fun applyShot(params: ShotParameters, robot: BeaverRobot) {
-        robot.hood.toPos(params.angle).schedule()
+        robot.hood.toPos(params.angle)
         robot.shooter.spinAtSpeed(params.velocity).schedule()
     }
 }

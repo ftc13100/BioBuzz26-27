@@ -41,7 +41,7 @@ class Transfer : Mechanism {
 
 
     fun shootAuto(): Command = instant {
-        motor.throttle = 0.40
+        motor.throttle = 0.35
     }.requiring(this)
 
     fun slowInAuto(): Command = instant {

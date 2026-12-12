@@ -57,7 +57,7 @@ class twoTip(val robot: BeaverRobot) : NextOpMode(robot) {
     fun autoRoutine(): Command = sequential(
         robot.gate.open(),
         robot.shooter.spinAtSpeed(1460.0),
-        robot.hood.toPos(0.6),
+        robot.hood.toPosCommand(0.6),
         waitMs(2000.0),
         robot.intake.intakeAuto(),
         robot.transfer.shootAuto(),

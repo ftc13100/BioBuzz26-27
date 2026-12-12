@@ -18,7 +18,7 @@ class Hood : Mechanism {
         servo.position = (targetPosition + manualOffset).coerceIn(ANGLE_MIN, ANGLE_MAX)
     }
 
-    fun toPos(pos: Double) = instant {
+    fun toPos(pos: Double) {
         targetPosition = pos.coerceIn(ANGLE_MIN, ANGLE_MAX)
     }
 
