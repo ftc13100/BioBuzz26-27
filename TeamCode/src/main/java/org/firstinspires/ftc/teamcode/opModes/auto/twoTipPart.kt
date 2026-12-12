@@ -24,7 +24,7 @@ class twoTipPart(val robot: BeaverRobot) : NextOpMode(robot) {
 
     val servo = NextServo(RobotHardware.S_HOOD_1.deviceName, cacheTolerance = 0.0005)
 
-    private val start = poseFactory.of(56.0, 8.0, 90.0)
+    private val start = poseFactory.of(56.0, 8.0, 180.0)
     private val path1 = poseFactory.of(8.8353, 7.8061, 180.0)
     private val point2 = poseFactory.of(56.9953, 8.2337, -179.4913)
     private val point3Start = poseFactory.of(56.9953, 8.2337, 180.0)
@@ -104,6 +104,9 @@ class twoTipPart(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     fun path1(): Path = Paths.line(start, path1).constant(path1)
+        .with(
+            Constants.foresightConfig.maxPathSpeed.at(0.26)
+        )
 
     fun path2(): Path = Paths.line(path1, point2).reverseTangent()
 
