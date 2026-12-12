@@ -94,7 +94,7 @@ object BiLinearShooter {
     }
 
     fun applyShot(params: ShotParameters, robot: BeaverRobot) {
-        robot.hood.toPos(params.angle)
+        robot.hood.toPos(params.angle).schedule()
         robot.shooter.spinAtSpeed(params.velocity).schedule()
     }
 }

@@ -24,19 +24,21 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
     private lateinit var logger: BeaverLogger
 
     init {
-        robot.follower.setPose(PoseManager.EndPose)
         buildDriverControls()
         BiLinearShooter.generateTable()
         robot.follower.stop()
+        robot.follower.setPose(PoseManager.EndPose)
         robot.turret.trackTarget()
 
         robot.gate.close().schedule()
         robot.ramp.lift().schedule()
 
-        logger = BeaverLogger()
+        // logger = BeaverLogger()
     }
 
     override fun start() {
+        robot.follower.setPose(PoseManager.EndPose)
+        robot.updateFollower()
     }
 
     override fun periodic() {
@@ -80,19 +82,19 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             telemetry.update()
         }
 
-        logger.log(
-            "time" to System.currentTimeMillis() - startSystemTime,
-            "posX" to robot.follower.pose().x(),
-            "posY" to robot.follower.pose().y(),
-            "heading" to robot.follower.pose().heading(),
-            "shooterTarget" to robot.shooter.targetVelocity,
-            "shooterActual" to robot.shooter.getVelocity(),
-            "shooterThrottle" to robot.shooter.motor.throttle,
-            "turretTargetAngle" to robot.turret.targetAngleRobotRef,
-            "turretRelPosition" to robot.turret.relPos,
-            "turretVelocity" to robot.turret.encoder.encoderVelocity.magnitude,
-            "transferVelocity" to robot.transfer.encoder.encoderVelocity.magnitude
-        )
+//        logger.log(
+//            "time" to System.currentTimeMillis() - startSystemTime,
+//            "posX" to robot.follower.pose().x(),
+//            "posY" to robot.follower.pose().y(),
+//            "heading" to robot.follower.pose().heading(),
+//            "shooterTarget" to robot.shooter.targetVelocity,
+//            "shooterActual" to robot.shooter.getVelocity(),
+//            "shooterThrottle" to robot.shooter.motor.throttle,
+//            "turretTargetAngle" to robot.turret.targetAngleRobotRef,
+//            "turretRelPosition" to robot.turret.relPos,
+//            "turretVelocity" to robot.turret.encoder.encoderVelocity.magnitude,
+//            "transferVelocity" to robot.transfer.encoder.encoderVelocity.magnitude
+//        )
     }
 
     override fun end() {

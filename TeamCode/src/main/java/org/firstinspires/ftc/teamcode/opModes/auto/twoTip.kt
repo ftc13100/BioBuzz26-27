@@ -18,11 +18,9 @@ import org.firstinspires.ftc.teamcode.pedro.Constants
 
 @NextAutonomous("twoTip")
 class twoTip(val robot: BeaverRobot) : NextOpMode(robot) {
-
-
     private val poseFactory = PoseFactory.degrees()
 
-    val servo = NextServo(RobotHardware.S_HOOD_1.deviceName, cacheTolerance = 0.0005)
+    // val servo = NextServo(RobotHardware.S_HOOD_1.deviceName, cacheTolerance = 0.0005)
 
     private val start = poseFactory.of(56.0, 8.0, 180.0)
     private val path1 = poseFactory.of(8.8353, 7.8061, 180.0)
@@ -51,15 +49,15 @@ class twoTip(val robot: BeaverRobot) : NextOpMode(robot) {
         robot.ramp.lift().schedule()
         robot.follower.update()
     }
-    fun low() = instant { servo.position = 0.6 }
-    fun higher() = instant { servo.position = 0.635 }
+    //fun low() = instant { robot.hood.targetPosition = 0.6 }
+    //fun higher() = instant { servo.position = 0.635 }
 
 
     // Autonomous routine
     fun autoRoutine(): Command = sequential(
         robot.gate.open(),
         robot.shooter.spinAtSpeed(1465.0),
-        low(),
+        robot.hood.toPos(0.6),
         waitMs(2000.0),
         robot.intake.intakeAuto(),
         robot.transfer.shootAuto(),
