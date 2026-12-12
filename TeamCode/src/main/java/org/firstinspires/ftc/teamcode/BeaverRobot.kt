@@ -7,18 +7,17 @@ import org.firstinspires.ftc.teamcode.mechanisms.*
 import org.firstinspires.ftc.teamcode.pedro.Constants
 
 class BeaverRobot : NextRobot {
-    val octoquadReader by lazy { OctoquadReader() }
     val drivetrain by lazy { Drivetrain() }
     val hiveManager by lazy { HiveManager() }
     val intake by lazy { Intake() }
     val transfer by lazy { Transfer() }
-    val shooter by lazy { Shooter(octoquadReader) }
-    val turret by lazy { Turret(follower, hiveManager, octoquadReader) }
+    val shooter by lazy { Shooter() }
+    val turret by lazy { Turret(follower, hiveManager) }
     val hood by lazy { Hood() }
     val gate by lazy { Gate() }
     val ramp by lazy { Ramp() }
 
-    override val mechanisms by lazy { setOf(drivetrain, hiveManager, intake, transfer, shooter, turret, hood, gate, ramp, octoquadReader) }
+    override val mechanisms by lazy { setOf(drivetrain, hiveManager, intake, transfer, shooter, turret, hood, gate, ramp) }
 
     private var _follower: Follower? = null
 

@@ -5,7 +5,6 @@ import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
-import org.firstinspires.ftc.teamcode.core.OctoquadPorts
 
 @NextTeleop(name = "Turret PWM Control")
 class TurretPwmTuner(val robot: BeaverRobot) : NextOpMode(robot) {
@@ -49,8 +48,7 @@ class TurretPwmTuner(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     override fun periodic() {
-        robot.octoquadReader.readAll()
-        val turretTicks = robot.octoquadReader.data.positions[OctoquadPorts.Q_TURRET.channel]
+        val turretTicks = robot.turret.relPos
         val turretDegrees = (turretTicks / 8192.0) * 360.0
 
         applyPwm(targetPwmUs)

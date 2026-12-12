@@ -51,7 +51,6 @@ class ShooterTuner(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     override fun periodic() {
-        robot.octoquadReader.readAll()
         val now = System.nanoTime() / 1_000_000.0
         if (firstOnUpdate) {
             lastTelemetryTime = now

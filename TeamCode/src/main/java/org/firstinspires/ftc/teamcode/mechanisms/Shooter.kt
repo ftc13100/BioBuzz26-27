@@ -5,13 +5,12 @@ import com.pedropathing.ivy.Command
 import com.qualcomm.robotcore.util.ElapsedTime
 import dev.nextftc.hardware.actuators.NextMotor
 import dev.nextftc.robot.Mechanism
-import org.firstinspires.ftc.teamcode.core.OctoquadPorts
 import org.firstinspires.ftc.teamcode.core.RobotHardware
 import org.firstinspires.ftc.teamcode.utils.VoltageCompensatingMotor
 import kotlin.math.abs
 
 @Configurable
-class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism {
+class Shooter : Mechanism {
     val motor = NextMotor(RobotHardware.M_SHOOTER.deviceName)
     val compensatedMotor = VoltageCompensatingMotor(motor, nominalVoltage = 13.25)
     val MAX_SPEED = 2000.0
@@ -80,7 +79,7 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
         motor.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.FLOAT
     }
 
-    fun getVelocity(): Double {return octoquadReader.getVelocity(OctoquadPorts.Q_SHOOTER.channel)}
+    fun getVelocity(): Double {return motor.encoderVelocity.magnitude}
 
     override fun periodic() {
         compensatedMotor.enabled = Shooter.useVoltageComp
@@ -94,7 +93,6 @@ class Shooter(val octoquadReader: OctoquadReader = OctoquadReader()) : Mechanism
         }
 
         if (active) {
-            if (!octoquadReader.dataValid()) return
             val effectiveTarget = (targetVelocity + manualOffset).coerceIn(0.0, MAX_SPEED)
             val currentVel = abs(getVelocity())
             val error = effectiveTarget - currentVel

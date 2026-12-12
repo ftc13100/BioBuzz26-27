@@ -10,8 +10,8 @@ object PoseUtils {
     fun getPoseDistance(p1: Pose, p2: Pose): Double {
         val dx = p1.x() - p2.x()
         val dy = p1.y() - p2.y()
-        if (abs(p1.heading() - p2.heading()) > Math.toRadians(10.0)) return sqrt(dx * dx + dy * dy) * 2
-        else return sqrt(dx * dx + dy * dy)
+//        if (abs(p1.heading() - p2.heading()) > Math.toRadians(10.0)) return sqrt(dx * dx + dy * dy) * 2
+        return sqrt(dx * dx + dy * dy)
     }
 
     fun rotatePose(target: Pose, center: Pose, angleRadians: Double): Pose {
@@ -26,7 +26,7 @@ object PoseUtils {
 
         val newX = center.x() + rotatedDx
         val newY = center.y() + rotatedDy
-        val newHeading = target.heading() + angleRadians
+        val newHeading = target.heading() - angleRadians
 
         return Pose(newX, newY, newHeading)
     }
