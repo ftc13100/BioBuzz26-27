@@ -22,9 +22,10 @@ class offsides(val robot: BeaverRobot) : NextOpMode(robot) {
 
     val servo = NextServo(RobotHardware.S_HOOD_1.deviceName, cacheTolerance = 0.0005)
 
-    private val start = poseFactory.of(59.0256, 133.4254, 90.0)
-    private val path1 = poseFactory.of(10.1244, 118.308, 174.3284)
+    private val start = poseFactory.of(59.0256, 133.4254, 180.0)
+    private val path1 = poseFactory.of(10.1244, 118.308, 180.0)
     private val path1Control1 = poseFactory.of(58.8911, 113.4649, 0.0)
+
     init {
         robot.follower.setPose(start)
         robot.gate.close()
@@ -37,9 +38,9 @@ class offsides(val robot: BeaverRobot) : NextOpMode(robot) {
 
     // Autonomous routine
     fun autoRoutine(): Command = sequential(
+        robot.shooter.spinAtSpeed(1465.0),
         waitMs(7000.0),
         robot.gate.open(),
-        robot.shooter.spinAtSpeed(1465.0),
         low(),
         waitMs(2000.0),
         robot.intake.intakeAuto(),
@@ -82,7 +83,7 @@ class offsides(val robot: BeaverRobot) : NextOpMode(robot) {
         telemetry.update()
     }
 
-    fun path1(): Path = Paths.line(start, path1).constant(path1)
+    fun path1(): Path = Paths.curve(start, path1Control1, path1).constant(path1)
 
 
 
