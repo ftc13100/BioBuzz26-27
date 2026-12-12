@@ -17,5 +17,5 @@ object Dimensions {
     val distanceFlowerEdgeFieldLeftCorner = fieldLength - flowerLength - distanceFlowerEdgeFieldRightCorner
 
     // Hive
-    const val cellX = 59.0
+    const val cellX = 57.7
 }

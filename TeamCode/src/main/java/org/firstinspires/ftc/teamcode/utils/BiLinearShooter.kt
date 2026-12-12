@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.utils
 
-import android.provider.ContactsContract
-import com.bylazar.pinger.Data
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.Dimensions
 
@@ -28,11 +26,25 @@ object BiLinearShooter {
 
     private val constantData = arrayListOf(
         // Line of Reflection
-        DataPoint(59.7, 24.0, 1360.0, 0.65),
-        DataPoint(59.7, 8.4, 1380.0, 0.64),
-        // Furthest Corner
-        DataPoint(134.7, 5.0, 1630.0, 0.52),
-        DataPoint(136.5, 24.0, 1620.0, 0.58)
+        DataPoint(57.05,7.15,1410.0,.619),
+        DataPoint(54.95,24.15,1370.0,.654),
+        DataPoint(64.05,23.55,1340.0,.661),
+        DataPoint(74.75,7.05,1470.0,.585),
+        DataPoint(94.4,23.7,1460.0,.59),
+        DataPoint(86.3,6.8,1500.0,.581),
+        DataPoint(106.6,21.9,1540.0,.567),
+        DataPoint(122.4,22.7,1570.0,.582),
+
+
+
+
+
+
+//        DataPoint(59.7, 24.0, 1360.0, 0.65),
+//        DataPoint(59.7, 8.4, 1380.0, 0.64),
+//        // Furthest Corner
+//        DataPoint(134.7, 5.0, 1630.0, 0.52),
+//        DataPoint(136.5, 24.0, 1620.0, 0.58)
     )
 
     private var shotData = arrayListOf<DataPoint>()
@@ -52,7 +64,7 @@ object BiLinearShooter {
         // Mirror everything
         for (i in shotData.indices) {
             val (x, y, velocity, angle) = shotData[i]
-            shotData.add(DataPoint(x, Dimensions.fieldLength - y, velocity, angle))
+            shotData.add(DataPoint(x, 144 - y, velocity, angle))
         }
     }
 

@@ -1,28 +1,28 @@
-package org.firstinspires.ftc.teamcode.opmodes.teleop
-
-import com.pedropathing.ivy.commands.Commands.instant
-import dev.nextftc.robot.opmode.NextOpMode
-import dev.nextftc.robot.opmode.NextTeleop
-import dev.nextftc.robot.triggers.CommandGamepad
-import org.firstinspires.ftc.teamcode.BeaverRobot
-
-@NextTeleop(name = "Hood Tester")
-class HoodTester(val robot: BeaverRobot) : NextOpMode(robot) {
-    var manualAngle = 0.52
-
-    override fun start() {
-        val driver = CommandGamepad(gamepad1)
-
-        driver.dpadRight.onTrue(instant { manualAngle += 0.01 })
-        driver.dpadLeft.onTrue(instant { manualAngle -= 0.01 })
-
-        driver.a.onTrue(instant {
-            robot.hood.toPos(manualAngle)
-        })
-    }
-
-    override fun periodic() {
-        telemetry.addData("Angle", manualAngle)
-        telemetry.update()
-    }
-}
+//package org.firstinspires.ftc.teamcode.opmodes.teleop
+//
+//import com.pedropathing.ivy.commands.Commands.instant
+//import dev.nextftc.robot.opmode.NextOpMode
+//import dev.nextftc.robot.opmode.NextTeleop
+//import dev.nextftc.robot.triggers.CommandGamepad
+//import org.firstinspires.ftc.teamcode.BeaverRobot
+//
+//@NextTeleop(name = "Hood Tester")
+//class HoodTester(val robot: BeaverRobot) : NextOpMode(robot) {
+//    var manualAngle = 0.52
+//
+//    override fun start() {
+//        val driver = CommandGamepad(gamepad1)
+//
+//        driver.dpadRight.onTrue(instant { manualAngle += 0.01 })
+//        driver.dpadLeft.onTrue(instant { manualAngle -= 0.01 })
+//
+//        driver.a.onTrue(instant {
+//            robot.hood.toPos(manualAngle)
+//        })
+//    }
+//
+//    override fun periodic() {
+//        telemetry.addData("Angle", manualAngle)
+//        telemetry.update()
+//    }
+//}

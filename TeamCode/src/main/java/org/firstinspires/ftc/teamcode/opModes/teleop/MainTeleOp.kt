@@ -7,9 +7,8 @@ import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
-import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
-import org.firstinspires.ftc.teamcode.utils.BeaverLogger
 import org.firstinspires.ftc.teamcode.core.PoseManager
+import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
 
 private const val TELEMETRY_INTERVAL: Int = 250
 private var firstOnUpdate = true
@@ -27,7 +26,6 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         buildDriverControls()
         BiLinearShooter.generateTable()
         robot.follower.stop()
-        robot.follower.setPose(PoseManager.EndPose)
         robot.turret.trackTarget()
 
         robot.gate.close().schedule()
@@ -60,28 +58,27 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
         if (robot.turret.goalTrackingActive) {
             val shot = BiLinearShooter.getShot(
-                if (robot.hiveManager.hiveOnRight) robot.turret.turretX else -robot.turret.turretX,
+                robot.turret.turretX,
                 robot.turret.turretY,
                 robot.hiveManager.hiveOnRight
             )
-
             BiLinearShooter.applyShot(shot, robot)
         }
 
         robot.updateFollower()
 
-//        if (now - lastTelemetryTime > TELEMETRY_INTERVAL) {
-//            lastTelemetryTime = now
-//
-//            telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
-////            telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
-//            telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
-////            telemetry.addData("Hood Pos", "%.3f".format(robot.hood.targetPosition + robot.hood.manualOffset))
-//////            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
-////            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose(robot.follower.pose().x()))
-//            telemetry.addData("LoopTime (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(loopTime, minLoopTime, maxLoopTime))
-//            telemetry.update()
-//        }
+        if (now - lastTelemetryTime > TELEMETRY_INTERVAL) {
+            lastTelemetryTime = now
+
+            telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
+            telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
+            telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
+            telemetry.addData("Hood Pos", "%.3f".format(robot.hood.targetPosition + robot.hood.manualOffset))
+////            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
+//            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose(robot.follower.pose().x()))
+            telemetry.addData("LoopTime (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(loopTime, minLoopTime, maxLoopTime))
+            telemetry.update()
+        }
 
 //        logger.log(
 //            "time" to System.currentTimeMillis() - startSystemTime,

@@ -214,23 +214,23 @@ class HiveManager : Mechanism {
     fun flipHive(): Command = Command.build().setStart { hiveOnRight = !hiveOnRight }.requiring(this)
 
     fun updateHivePosition(robotPose: Pose) {
-        if (hiveOnRight && robotPose.y() > (72.0 + HIVE_FLIP_THRESHOLD)) hiveOnRight = false
-        else if (!hiveOnRight && robotPose.y() < (72.0 - HIVE_FLIP_THRESHOLD)) hiveOnRight = true
+        if (hiveOnRight && robotPose.y() > (70.75 + HIVE_FLIP_THRESHOLD)) hiveOnRight = false
+        else if (!hiveOnRight && robotPose.y() < (70.75 - HIVE_FLIP_THRESHOLD)) hiveOnRight = true
     }
 
-    private val xOffsetSteps = listOf(
+    private val hiveDynamicOffset = listOf(
         0.0 to 1.0,
         (24.0) to 0.0,
         (Dimensions.fieldLength - 30.0) to -2.0
     )
 
     fun getTargetPose(robotX: Double): Pose {
-        val offset = xOffsetSteps
+        val offset = hiveDynamicOffset
             .lastOrNull { (minX, _) -> robotX >= minX }
             ?.second ?: 0.0
 
         val targetX = cellX + offset
-        val targetY = if (hiveOnRight) 56.0 else 141.5 - 56.0
+        val targetY = if (hiveOnRight) 55.0 else 141.5 - 55.0
         return Pose(targetX, targetY, 0.0)
     }
 }

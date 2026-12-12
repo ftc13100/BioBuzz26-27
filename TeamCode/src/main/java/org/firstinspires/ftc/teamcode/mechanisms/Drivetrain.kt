@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.mechanisms
 
 import com.qualcomm.robotcore.hardware.Gamepad
-import dev.nextftc.robot.Mechanism
 import dev.nextftc.hardware.actuators.NextMotor
+import dev.nextftc.robot.Mechanism
 
 class Drivetrain : Mechanism {
     lateinit var gamepad: Gamepad
