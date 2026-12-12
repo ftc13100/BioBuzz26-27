@@ -21,7 +21,7 @@ private var startSystemTime = 0.toLong()
 
 @NextTeleop("MainTeleOp")
 class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
-    private lateinit var logger: BeaverLogger
+//    private lateinit var logger: BeaverLogger
 
     init {
         buildDriverControls()
@@ -64,23 +64,24 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
                 robot.turret.turretY,
                 robot.hiveManager.hiveOnRight
             )
+
             BiLinearShooter.applyShot(shot, robot)
         }
 
         robot.updateFollower()
 
-        if (now - lastTelemetryTime > TELEMETRY_INTERVAL) {
-            lastTelemetryTime = now
-
-            telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
-            telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
-            telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
-            telemetry.addData("Hood Pos", "%.3f".format(robot.hood.targetPosition + robot.hood.manualOffset))
-//            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
-            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose(robot.follower.pose().x()))
-            telemetry.addData("LoopTime (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(loopTime, minLoopTime, maxLoopTime))
-            telemetry.update()
-        }
+//        if (now - lastTelemetryTime > TELEMETRY_INTERVAL) {
+//            lastTelemetryTime = now
+//
+//            telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
+////            telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
+//            telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
+////            telemetry.addData("Hood Pos", "%.3f".format(robot.hood.targetPosition + robot.hood.manualOffset))
+//////            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
+////            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose(robot.follower.pose().x()))
+//            telemetry.addData("LoopTime (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(loopTime, minLoopTime, maxLoopTime))
+//            telemetry.update()
+//        }
 
 //        logger.log(
 //            "time" to System.currentTimeMillis() - startSystemTime,
@@ -99,7 +100,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
     override fun end() {
         PoseManager.EndPose = robot.follower.pose()
-        logger.close()
+//        logger.close()
         robot.turret.stopTracking()
         robot.shooter.stop().schedule()
     }
