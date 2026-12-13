@@ -7,9 +7,9 @@ import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
-import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
-import org.firstinspires.ftc.teamcode.utils.BeaverLogger
 import org.firstinspires.ftc.teamcode.core.PoseManager
+import org.firstinspires.ftc.teamcode.twoTip
+import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
 
 private const val TELEMETRY_INTERVAL: Int = 250
 private var firstOnUpdate = true
@@ -21,10 +21,9 @@ private var startSystemTime = 0.toLong()
 
 @NextTeleop("MainTeleOp")
 class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
-    private lateinit var logger: BeaverLogger
+//    private lateinit var logger: BeaverLogger
 
     init {
-        robot.follower.setPose(PoseManager.EndPose)
         buildDriverControls()
         BiLinearShooter.generateTable()
         robot.follower.stop()
@@ -33,10 +32,12 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         robot.gate.close().schedule()
         robot.ramp.lift().schedule()
 
-        logger = BeaverLogger()
+        // logger = BeaverLogger()
     }
 
     override fun start() {
+        robot.follower.setPose(Pose(11.1337, 91.7137, Math.toRadians(8.7431)))
+        robot.updateFollower()
     }
 
     override fun periodic() {
@@ -58,7 +59,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
         if (robot.turret.goalTrackingActive) {
             val shot = BiLinearShooter.getShot(
-                if (robot.hiveManager.hiveOnRight) robot.turret.turretX else -robot.turret.turretX,
+                robot.turret.turretX,
                 robot.turret.turretY,
                 robot.hiveManager.hiveOnRight
             )
@@ -74,30 +75,30 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
             telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
             telemetry.addData("Hood Pos", "%.3f".format(robot.hood.targetPosition + robot.hood.manualOffset))
-//            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
-            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose(robot.follower.pose().x()))
+////            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
+//            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose(robot.follower.pose().x()))
             telemetry.addData("LoopTime (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(loopTime, minLoopTime, maxLoopTime))
             telemetry.update()
         }
 
-        logger.log(
-            "time" to System.currentTimeMillis() - startSystemTime,
-            "posX" to robot.follower.pose().x(),
-            "posY" to robot.follower.pose().y(),
-            "heading" to robot.follower.pose().heading(),
-            "shooterTarget" to robot.shooter.targetVelocity,
-            "shooterActual" to robot.shooter.getVelocity(),
-            "shooterThrottle" to robot.shooter.motor.throttle,
-            "turretTargetAngle" to robot.turret.targetAngleRobotRef,
-            "turretRelPosition" to robot.turret.relPos,
-            "turretVelocity" to robot.turret.encoder.encoderVelocity.magnitude,
-            "transferVelocity" to robot.transfer.encoder.encoderVelocity.magnitude
-        )
+//        logger.log(
+//            "time" to System.currentTimeMillis() - startSystemTime,
+//            "posX" to robot.follower.pose().x(),
+//            "posY" to robot.follower.pose().y(),
+//            "heading" to robot.follower.pose().heading(),
+//            "shooterTarget" to robot.shooter.targetVelocity,
+//            "shooterActual" to robot.shooter.getVelocity(),
+//            "shooterThrottle" to robot.shooter.motor.throttle,
+//            "turretTargetAngle" to robot.turret.targetAngleRobotRef,
+//            "turretRelPosition" to robot.turret.relPos,
+//            "turretVelocity" to robot.turret.encoder.encoderVelocity.magnitude,
+//            "transferVelocity" to robot.transfer.encoder.encoderVelocity.magnitude
+//        )
     }
 
     override fun end() {
         PoseManager.EndPose = robot.follower.pose()
-        logger.close()
+//        logger.close()
         robot.turret.stopTracking()
         robot.shooter.stop().schedule()
     }

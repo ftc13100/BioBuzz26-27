@@ -79,7 +79,9 @@ class Shooter : Mechanism {
         motor.zeroPowerBehavior = NextMotor.ZeroPowerBehavior.FLOAT
     }
 
-    fun getVelocity(): Double {return motor.encoderVelocity.magnitude}
+    fun getVelocity(): Double {
+        return motor.encoderVelocity.magnitude
+    }
 
     override fun periodic() {
         compensatedMotor.enabled = Shooter.useVoltageComp

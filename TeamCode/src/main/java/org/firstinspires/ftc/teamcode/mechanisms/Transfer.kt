@@ -1,8 +1,6 @@
 package org.firstinspires.ftc.teamcode.mechanisms
 
 import com.pedropathing.ivy.Command
-import com.qualcomm.robotcore.hardware.DigitalChannel
-import dev.nextftc.hardware.RobotController.hardwareMap
 import dev.nextftc.hardware.actuators.NextMotor
 import dev.nextftc.robot.Mechanism
 import org.firstinspires.ftc.teamcode.core.RobotHardware
@@ -35,7 +33,7 @@ class Transfer : Mechanism {
         .requiring(this)
 
     fun shoot(): Command = Command.build()
-        .setStart { motor.throttle = 0.5 }
+        .setStart { motor.throttle = 0.45 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 
@@ -43,7 +41,7 @@ class Transfer : Mechanism {
 
 
     fun shootAuto(): Command = instant {
-        motor.throttle = 0.45
+        motor.throttle = 0.39
     }.requiring(this)
 
     fun slowInAuto(): Command = instant {

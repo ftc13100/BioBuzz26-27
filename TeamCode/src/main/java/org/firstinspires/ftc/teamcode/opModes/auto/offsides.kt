@@ -65,6 +65,7 @@ class offsides(val robot: BeaverRobot) : NextOpMode(robot) {
 
     override fun end() {
         PoseManager.EndPose = robot.follower.pose()
+        robot.follower.stop()
         robot.turret.stopTracking()
     }
 
