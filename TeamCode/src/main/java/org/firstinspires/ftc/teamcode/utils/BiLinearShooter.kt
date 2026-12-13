@@ -56,15 +56,13 @@ object BiLinearShooter {
             generateTable()
         }
 
-        val posX = if (hiveOnRight) x else -x
-
         var totalWeight = 0.0
         var weightedVelSum = 0.0
         var weightedAngleSum = 0.0
 
         for (i in shotData.indices) {
             val point = shotData[i]
-            val dx = if (hiveOnRight) (posX - point.x) else -(posX - point.x)
+            val dx = if (hiveOnRight) (x - point.x) else -(x - point.x)
             val dy = y - point.y
             val distSq = dx * dx + dy * dy
 

@@ -8,6 +8,7 @@ import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.PoseManager
+import org.firstinspires.ftc.teamcode.twoTip
 import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
 
 private const val TELEMETRY_INTERVAL: Int = 250
@@ -35,7 +36,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     override fun start() {
-        robot.follower.setPose(PoseManager.EndPose)
+        robot.follower.setPose(Pose(11.1337, 91.7137, Math.toRadians(8.7431)))
         robot.updateFollower()
     }
 
