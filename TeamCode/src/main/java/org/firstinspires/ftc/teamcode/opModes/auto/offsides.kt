@@ -85,8 +85,4 @@ class offsides(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     fun path1(): Path = Paths.curve(start, path1Control1, path1).constant(path1)
-
-
-
-
 }
