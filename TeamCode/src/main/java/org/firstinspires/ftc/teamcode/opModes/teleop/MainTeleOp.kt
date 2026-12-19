@@ -9,6 +9,7 @@ import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.PoseManager
 import org.firstinspires.ftc.teamcode.twoTip
+import org.firstinspires.ftc.teamcode.utils.BeaverLogger
 import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
 
 private const val TELEMETRY_INTERVAL: Int = 250
@@ -21,7 +22,7 @@ private var startSystemTime = 0.toLong()
 
 @NextTeleop("MainTeleOp")
 class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
-//    private lateinit var logger: BeaverLogger
+    private lateinit var logger: BeaverLogger
 
     init {
         buildDriverControls()
@@ -32,7 +33,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         robot.gate.close().schedule()
         robot.ramp.lift().schedule()
 
-        // logger = BeaverLogger()
+         logger = BeaverLogger()
     }
 
     override fun start() {
@@ -69,36 +70,38 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         robot.updateFollower()
 
         if (now - lastTelemetryTime > TELEMETRY_INTERVAL) {
+            val runtime = Runtime.getRuntime()
             lastTelemetryTime = now
 
             telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
             telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
             telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
             telemetry.addData("Hood Pos", "%.3f".format(robot.hood.targetPosition + robot.hood.manualOffset))
-////            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
+//            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
 //            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose(robot.follower.pose().x()))
             telemetry.addData("LoopTime (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(loopTime, minLoopTime, maxLoopTime))
+            telemetry.addData("Memory (Total/Used/Free)", "%.2f / %.2f / %.2f ms".format(runtime.totalMemory() / 1024.0 / 1024.0, (runtime.totalMemory() - runtime.freeMemory())  / 1024.0 / 1024.0, runtime.freeMemory()  / 1024.0 / 1024.0))
             telemetry.update()
         }
 
-//        logger.log(
-//            "time" to System.currentTimeMillis() - startSystemTime,
-//            "posX" to robot.follower.pose().x(),
-//            "posY" to robot.follower.pose().y(),
-//            "heading" to robot.follower.pose().heading(),
-//            "shooterTarget" to robot.shooter.targetVelocity,
-//            "shooterActual" to robot.shooter.getVelocity(),
-//            "shooterThrottle" to robot.shooter.motor.throttle,
-//            "turretTargetAngle" to robot.turret.targetAngleRobotRef,
-//            "turretRelPosition" to robot.turret.relPos,
-//            "turretVelocity" to robot.turret.encoder.encoderVelocity.magnitude,
-//            "transferVelocity" to robot.transfer.encoder.encoderVelocity.magnitude
-//        )
+        logger.log(
+            "time" to System.currentTimeMillis() - startSystemTime,
+            "posX" to robot.follower.pose().x(),
+            "posY" to robot.follower.pose().y(),
+            "heading" to robot.follower.pose().heading(),
+            "shooterTarget" to robot.shooter.targetVelocity,
+            "shooterActual" to robot.shooter.getVelocity(),
+            "shooterThrottle" to robot.shooter.motor.throttle,
+            "turretTargetAngle" to robot.turret.targetAngleRobotRef,
+            "turretRelPosition" to robot.turret.relPos,
+            "turretVelocity" to robot.turret.encoder.encoderVelocity.magnitude,
+            "transferVelocity" to robot.transfer.encoder.encoderVelocity.magnitude
+        )
     }
 
     override fun end() {
         PoseManager.EndPose = robot.follower.pose()
-//        logger.close()
+        logger.close()
         robot.turret.stopTracking()
         robot.shooter.stop().schedule()
     }
