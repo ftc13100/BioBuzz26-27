@@ -38,8 +38,8 @@ class offsides(val robot: BeaverRobot) : NextOpMode(robot) {
 
     // Autonomous routine
     fun autoRoutine(): Command = sequential(
-        robot.shooter.spinAtSpeed(1465.0),
-        waitMs(7000.0),
+        robot.shooter.spinAtSpeed(1455.0),
+        waitMs(4000.0),
         robot.gate.open(),
         low(),
         waitMs(2000.0),
@@ -85,8 +85,4 @@ class offsides(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     fun path1(): Path = Paths.curve(start, path1Control1, path1).constant(path1)
-
-
-
-
 }

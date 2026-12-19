@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop
 
 import com.pedropathing.ivy.commands.Commands.instant
 import com.pedropathing.ivy.groups.Groups.parallel
+import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.math.Pose
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
@@ -125,7 +126,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         driver.rightBumper.toggleOnTrue(robot.intake.outtake())
 
         driver.rightTrigger.isOver(0.5)
-            .toggleOnTrue(instant { robot.follower.setPose(PoseManager.getResetPose(robot.follower.pose())) })
+            .toggleOnTrue(instant { resetPose(PoseManager.masterResetPose) })
 
         driver.leftTrigger.isOver(0.2)
             .toggleOnTrue(parallel(
@@ -157,5 +158,14 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
         operator.a.toggleOnTrue(instant { robot.ramp.switchPosition() })
         operator.x.toggleOnTrue(instant { robot.shooter.spinAtSpeed(1400.0) })
+
+        operator.rightBumper.toggleOnTrue(sequential(
+            instant { robot.ramp.servoOffset += 0.05 },
+            instant { robot.ramp.updatePosition() }
+        ))
+        operator.leftBumper.toggleOnTrue(sequential(
+            instant { robot.ramp.servoOffset -= 0.05 },
+            instant { robot.ramp.updatePosition() }
+        ))
     }
 }
