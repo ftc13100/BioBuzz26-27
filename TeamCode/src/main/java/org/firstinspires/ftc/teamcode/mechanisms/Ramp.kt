@@ -9,11 +9,11 @@ class Ramp : Mechanism {
     var up = true
 
     fun lift() = instant {
-        servo.position = 1.0
+        servo.position = 0.72
         up = true
     }
     fun deploy() = instant {
-        servo.position = 0.62
+        servo.position = 0.35
         up = false
     }
 

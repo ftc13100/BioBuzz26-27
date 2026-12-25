@@ -14,10 +14,10 @@ enum class RobotHardware(val deviceName: String) {
     S_GATE("gate"),
     S_RAMP("ramp"),
 
-    D_BEAM_BREAK_1("beam1"),
-    D_BEAM_BREAK_2("beam2"),
-    D_BEAM_BREAK_3("beam3"),
-    D_BEAM_BREAK_4("beam4"),
+    D_DISTANCE_1("ds1"),
+    D_DISTANCE_2("ds2"),
+    D_DISTANCE_3("ds3"),
+    D_DISTANCE_4("ds4"),
 
     I2C_PINPOINT("octoquad"),
 
