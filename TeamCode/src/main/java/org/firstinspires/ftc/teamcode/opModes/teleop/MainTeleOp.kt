@@ -8,33 +8,21 @@ import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.PoseManager
-import org.firstinspires.ftc.teamcode.core.TimingManager
+import org.firstinspires.ftc.teamcode.twoTip
 import org.firstinspires.ftc.teamcode.utils.BeaverLogger
 import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
 
 private const val TELEMETRY_INTERVAL: Int = 250
+private var firstOnUpdate = true
+private var lastLoopTime = 0.0
+private var maxLoopTime = 0.0
+private var minLoopTime = Double.MAX_VALUE
+private var lastTelemetryTime = 0.0
+private var startSystemTime = 0.toLong()
 
 @NextTeleop("MainTeleOp")
 class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
     private lateinit var logger: BeaverLogger
-    val driver = CommandGamepad(gamepad1)
-    val operator = CommandGamepad(gamepad2)
-
-    val intakeCommand = parallel(
-        robot.intake.intake(),
-        robot.transfer.slowIn()
-    )
-
-    val shootCommand = parallel(
-        robot.gate.open(),
-        robot.transfer.shoot(),
-        robot.intake.intakeShoot()
-    )
-
-    val outtakeCommand = parallel(
-        robot.intake.outtake(),
-        robot.transfer.gripIn()
-    )
 
     init {
         buildDriverControls()
@@ -51,13 +39,23 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
     override fun start() {
         robot.follower.setPose(Pose(11.1337, 91.7137, Math.toRadians(8.7431)))
         robot.updateFollower()
-        intakeCommand.schedule()
     }
 
     override fun periodic() {
-        TimingManager.updateTiming()
+        val now = System.nanoTime() / 1_000_000.0
 
-        robot.updateFollower()
+        if (firstOnUpdate) {
+            lastTelemetryTime = now
+            lastLoopTime = now
+            firstOnUpdate = false
+            return
+        }
+
+        val loopTime = now - lastLoopTime
+        lastLoopTime = now
+        if (loopTime > maxLoopTime) maxLoopTime = loopTime
+        if (loopTime < minLoopTime) minLoopTime = loopTime
+
         robot.hiveManager.updateHivePosition(robot.follower.pose())
 
         if (robot.turret.goalTrackingActive) {
@@ -69,16 +67,38 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             BiLinearShooter.applyShot(shot, robot)
         }
 
-        if (!driver.leftTrigger.isOver(0.5).getAsBoolean() && !driver.rightBumper.getAsBoolean()) {
-            if (robot.transfer.outerBallSpinDuration > 800 || robot.intake.motor.current.magnitude > 6.0)
-                outtakeCommand.schedule()
-            else if (robot.intake.motor.throttle < 0)
-                parallel(robot.intake.stop(), robot.transfer.stop()).schedule()
-            else intakeCommand.schedule()
+        robot.updateFollower()
+
+        if (now - lastTelemetryTime > TELEMETRY_INTERVAL) {
+            val runtime = Runtime.getRuntime()
+            lastTelemetryTime = now
+
+            val firingSensors = robot.transfer.getFiringSensors()
+
+            telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
+            telemetry.addData("Ball Count", robot.transfer.getBallCount())
+            telemetry.addData("Firing Distance Sensors", if (firingSensors.isEmpty()) "None" else firingSensors.joinToString(", "))
+//            telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
+//            telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
+//            telemetry.addData("Hood Pos", "%.3f".format(robot.hood.targetPosition + robot.hood.manualOffset))
+//            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
+//            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose(robot.follower.pose().x()))
+            telemetry.addData("Loop Time (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(loopTime, minLoopTime, maxLoopTime))
+            telemetry.update()
         }
 
-        writeTelemetry()
-        writeLog()
+        logger.log(
+            "time" to System.currentTimeMillis() - startSystemTime,
+            "posX" to robot.follower.pose().x(),
+            "posY" to robot.follower.pose().y(),
+            "heading" to robot.follower.pose().heading(),
+            "shooterTarget" to robot.shooter.targetVelocity,
+            "shooterActual" to robot.shooter.getVelocity(),
+            "shooterThrottle" to robot.shooter.motor.throttle,
+            "turretTargetAngle" to robot.turret.targetAngleRobotRef,
+            "turretRelPosition" to robot.turret.relPos,
+            "transferVelocity" to robot.transfer.encoder.encoderVelocity.magnitude
+        )
     }
 
     override fun end() {
@@ -95,18 +115,29 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         robot.turret.manualOffsetAngle = 0.0
     }
 
-    fun buildDriverControls() {// Driver Controls
-        robot.drivetrain.startDrivetrain(gamepad1, robot.follower)
+    fun buildDriverControls() {
+        val driver = CommandGamepad(gamepad1)
+        val operator = CommandGamepad(gamepad2)
 
-//        driver.leftBumper.toggleOnTrue(intakeCommand)
+        // Driver Controls
+        robot.drivetrain.startDrivetrain(gamepad1)
 
-//        driver.rightBumper.toggleOnTrue(outtakeCommand)
+        driver.leftBumper.toggleOnTrue(parallel(
+            robot.intake.intake(),
+            robot.transfer.slowIn()
+        ))
+
+        driver.rightBumper.toggleOnTrue(robot.intake.outtake())
 
         driver.rightTrigger.isOver(0.5)
             .toggleOnTrue(instant { robot.follower.setPose(PoseManager.getResetPose(robot.follower.pose())) })
 
         driver.leftTrigger.isOver(0.2)
-            .toggleOnTrue(shootCommand)
+            .toggleOnTrue(parallel(
+                robot.gate.open(),
+                robot.transfer.shoot(),
+                robot.intake.intakeShoot()
+            ))
             .toggleOnFalse(robot.gate.close())
 
         driver.a.toggleOnTrue(instant { robot.ramp.switchPosition() })
@@ -116,10 +147,10 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         driver.y.onTrue(instant { robot.drivetrain.driveScalar = 0.5})
         driver.y.onFalse(instant { robot.drivetrain.driveScalar = 0.95})
 
-//        driver.dpadDown.onTrue(parallel(
-//            robot.intake.outtake(),
-//            robot.transfer.outtake()
-//        ))
+        driver.dpadDown.onTrue(parallel(
+            robot.intake.outtake(),
+            robot.transfer.outtake()
+        ))
 
         driver.leftStickButton.onTrue(robot.shooter.stop())
 
@@ -134,39 +165,5 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
         operator.a.toggleOnTrue(instant { robot.transfer.manualOffset -= 60 })
         operator.b.toggleOnTrue(instant { robot.transfer.manualOffset += 60 })
-    }
-
-    fun writeTelemetry() {
-        if (TimingManager.now - TimingManager.lastTelemetryTime > TELEMETRY_INTERVAL) {
-            val runtime = Runtime.getRuntime()
-            TimingManager.lastTelemetryTime = TimingManager.now
-
-            val firingSensors = robot.transfer.getFiringSensors()
-
-            telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
-//            telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
-//            telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
-//            telemetry.addData("Hood Pos", "%.3f".format(robot.hood.targetPosition + robot.hood.manualOffset))
-//            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
-//            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose(robot.follower.pose().x()))
-            telemetry.addData("Loop Time (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(TimingManager.loopTime, TimingManager.minLoopTime, TimingManager.maxLoopTime))
-            telemetry.addData("Turret Pos", robot.turret.relPos)
-            telemetry.update()
-        }
-    }
-
-    fun writeLog() {
-        logger.log(
-            "time" to System.currentTimeMillis() - TimingManager.startSystemTime,
-            "posX" to robot.follower.pose().x(),
-            "posY" to robot.follower.pose().y(),
-            "heading" to robot.follower.pose().heading(),
-            "shooterTarget" to robot.shooter.targetVelocity,
-            "shooterActual" to robot.shooter.getVelocity(),
-            "shooterThrottle" to robot.shooter.motor.throttle,
-            "turretTargetAngle" to robot.turret.targetAngleRobotRef,
-            "turretRelPosition" to robot.turret.encoder.currentPosition,
-            "transferVelocity" to robot.transfer.encoder.encoderVelocity.magnitude
-        )
     }
 }
