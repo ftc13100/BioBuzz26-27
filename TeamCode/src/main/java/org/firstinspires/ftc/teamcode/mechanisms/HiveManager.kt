@@ -219,9 +219,9 @@ class HiveManager : Mechanism {
     }
 
     private val hiveDynamicOffset = listOf(
-        0.0 to 1.0,
+        0.0 to -1.0,
         (24.0) to 0.0,
-        (Dimensions.fieldLength - 30.0) to -2.0
+        (Dimensions.fieldLength - 30.0) to 2.0
     )
 
     fun getTargetPose(robotX: Double): Pose {

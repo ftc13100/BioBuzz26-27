@@ -8,17 +8,11 @@ import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.PoseManager
-import org.firstinspires.ftc.teamcode.twoTip
+import org.firstinspires.ftc.teamcode.core.TimingManager
 import org.firstinspires.ftc.teamcode.utils.BeaverLogger
 import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
 
 private const val TELEMETRY_INTERVAL: Int = 250
-private var firstOnUpdate = true
-private var lastLoopTime = 0.0
-private var maxLoopTime = 0.0
-private var minLoopTime = Double.MAX_VALUE
-private var lastTelemetryTime = 0.0
-private var startSystemTime = 0.toLong()
 
 @NextTeleop("MainTeleOp")
 class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
@@ -42,19 +36,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     override fun periodic() {
-        val now = System.nanoTime() / 1_000_000.0
-
-        if (firstOnUpdate) {
-            lastTelemetryTime = now
-            lastLoopTime = now
-            firstOnUpdate = false
-            return
-        }
-
-        val loopTime = now - lastLoopTime
-        lastLoopTime = now
-        if (loopTime > maxLoopTime) maxLoopTime = loopTime
-        if (loopTime < minLoopTime) minLoopTime = loopTime
+        TimingManager.updateTiming()
 
         robot.hiveManager.updateHivePosition(robot.follower.pose())
 
@@ -69,26 +51,25 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
 
         robot.updateFollower()
 
-        if (now - lastTelemetryTime > TELEMETRY_INTERVAL) {
+        if (TimingManager.now - TimingManager.lastTelemetryTime > TELEMETRY_INTERVAL) {
             val runtime = Runtime.getRuntime()
-            lastTelemetryTime = now
+            TimingManager.lastTelemetryTime = TimingManager.now
 
             val firingSensors = robot.transfer.getFiringSensors()
 
             telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
-            telemetry.addData("Ball Count", robot.transfer.getBallCount())
-            telemetry.addData("Firing Distance Sensors", if (firingSensors.isEmpty()) "None" else firingSensors.joinToString(", "))
 //            telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
 //            telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
 //            telemetry.addData("Hood Pos", "%.3f".format(robot.hood.targetPosition + robot.hood.manualOffset))
 //            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
 //            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose(robot.follower.pose().x()))
-            telemetry.addData("Loop Time (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(loopTime, minLoopTime, maxLoopTime))
+            telemetry.addData("Loop Time (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(TimingManager.loopTime, TimingManager.minLoopTime, TimingManager.maxLoopTime))
+            telemetry.addData("Turret Pos", robot.turret.relPos)
             telemetry.update()
         }
 
         logger.log(
-            "time" to System.currentTimeMillis() - startSystemTime,
+            "time" to System.currentTimeMillis() - TimingManager.startSystemTime,
             "posX" to robot.follower.pose().x(),
             "posY" to robot.follower.pose().y(),
             "heading" to robot.follower.pose().heading(),
@@ -96,7 +77,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             "shooterActual" to robot.shooter.getVelocity(),
             "shooterThrottle" to robot.shooter.motor.throttle,
             "turretTargetAngle" to robot.turret.targetAngleRobotRef,
-            "turretRelPosition" to robot.turret.relPos,
+            "turretRelPosition" to robot.turret.encoder.currentPosition,
             "transferVelocity" to robot.transfer.encoder.encoderVelocity.magnitude
         )
     }
