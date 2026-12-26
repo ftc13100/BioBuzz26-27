@@ -77,7 +77,7 @@ class TurretTestVectors(val robot: BeaverRobot) : NextOpMode(robot) {
 
         robot.turret.toAngle(targetPos)
 
-        val turretRelPos = robot.turret.relPos
+        val turretRelPos = robot.turret.encoder.currentPosition
         val error = targetPos - turretRelPos
 
         panelsTelemetry.addData("targetPos", targetPos)

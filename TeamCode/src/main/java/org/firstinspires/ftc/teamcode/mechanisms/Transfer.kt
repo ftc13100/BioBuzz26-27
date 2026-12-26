@@ -7,6 +7,7 @@ import dev.nextftc.hardware.RobotController.hardwareMap
 import dev.nextftc.hardware.actuators.NextMotor
 import dev.nextftc.robot.Mechanism
 import org.firstinspires.ftc.teamcode.core.RobotHardware
+import org.firstinspires.ftc.teamcode.opmodes.teleop.MainTeleOp
 import kotlin.math.abs
 
 @Configurable
@@ -61,6 +62,7 @@ class Transfer : Mechanism {
 
     val MAX_SPEED = 9999.0
     var active = false
+    var outerBallSpinDuration = 0.0
 
     val isRunning: Boolean
         get() = abs(motor.throttle) > 0.1
@@ -80,7 +82,7 @@ class Transfer : Mechanism {
 
     fun slowIn(): Command = Command.build()
         .setStart {
-            targetVelocity = 800.0
+            targetVelocity = 1100.0
             active = true
         }
         .setEnd { _ -> targetVelocity = 0.0 }
@@ -96,7 +98,7 @@ class Transfer : Mechanism {
 
     fun shoot(): Command = Command.build()
         .setStart {
-            targetVelocity = 1100.0
+            targetVelocity = 1000.0
             active = true
         }
         .setEnd { _ -> targetVelocity = 0.0 }
@@ -125,6 +127,28 @@ class Transfer : Mechanism {
     }.requiring(this)
 
     override fun periodic() {
+        applyMotorPID()
+
+        if (sensors[2].state) outerBallSpinDuration++
+        else outerBallSpinDuration = 0.0
+    }
+
+    // Doesn't work, top sensor does not fire consistently
+    fun getBallCount(): Int {
+        var count = 0
+        for (sensor in sensors) if (sensor.state) count++
+        return count
+    }
+
+    fun getFiringSensors(): List<String> {
+        return sensors.mapIndexedNotNull { index, sensor ->
+            if (sensor.state) "DS${index + 1}" else null
+        }
+    }
+
+
+
+    fun applyMotorPID() {
         if (!active) return
 
         if (targetVelocity == 0.0) motor.throttle = 0.0
@@ -147,17 +171,5 @@ class Transfer : Mechanism {
         val ffPower = motor.velocityFF.calculate(effectiveTarget)
 
         motor.throttle = (pidPower + ffPower).coerceIn(-1.0, 1.0)
-    }
-
-    fun getBallCount(): Int {
-        var count = 0
-        for (sensor in sensors) if (sensor.state) count++
-        return count
-    }
-
-    fun getFiringSensors(): List<String> {
-        return sensors.mapIndexedNotNull { index, sensor ->
-            if (sensor.state) "DS${index + 1}" else null
-        }
     }
 }
