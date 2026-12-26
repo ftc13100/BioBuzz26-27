@@ -11,10 +11,14 @@ import java.io.FileWriter
 
 class BeaverLogger(path: String = "/sdcard/FIRST/log.csv") {
     private val rows = Channel<Map<String, String>>(Channel.UNLIMITED)
+    private val file = File(path)
+
+    init {
+        file.parentFile?.mkdirs()
+    }
+
     private val writeJob = CoroutineScope(Dispatchers.IO).async {
         try {
-            val file = File(path)
-            file.parentFile?.mkdirs()
             FileWriter(file).buffered().use { writer ->
                 var columns: List<String>? = null
                 for (row in rows) {
@@ -23,6 +27,7 @@ class BeaverLogger(path: String = "/sdcard/FIRST/log.csv") {
                         writer.write(it.joinToString(","))
                         writer.newLine()
                     }
+
                     writer.write(currentColumns.joinToString(",") { row[it].orEmpty() })
                     writer.newLine()
                 }
