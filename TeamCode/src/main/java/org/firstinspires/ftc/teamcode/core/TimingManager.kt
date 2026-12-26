@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.core
 
 object TimingManager {
     var firstOnUpdate = true
-    var startSystemTime = 0L
+    var startSystemTime = 0.toLong()
     var loopTime = 0.0
     var lastLoopTime = 0.0
     var maxLoopTime = 0.0

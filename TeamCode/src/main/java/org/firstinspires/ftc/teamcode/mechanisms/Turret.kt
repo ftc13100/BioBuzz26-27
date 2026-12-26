@@ -31,6 +31,7 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     var turretX = 0.0
     var turretY = 0.0
     var targetReached = false
+    var relPosOffset = 0.0
     var relPos = 0.0
     var previousRelPos = 0.0
     var velocity = 0.0
@@ -40,6 +41,14 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     }
 
     override fun periodic() {
+        previousRelPos = relPos
+        relPos = (-(encoder.currentPosition / 8192.0) * 360.0 + relPosOffset)
+        velocity = relPos - previousRelPos
+
+        targetReached = velocity < 50
+
+        if (targetReached) relPosOffset = targetAngleRobotRef - relPos
+
         if (!goalTrackingActive) return
 
         val robotPose = follower.pose()
@@ -67,12 +76,6 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
 
         val targetAngleAV = targetAngleField + turretRobotAdj + (angularVel * kVF)
         toAngle(targetAngleAV + manualOffsetAngle)
-
-        previousRelPos = relPos
-        relPos = (encoder.currentPosition / 8192.0) * 360.0
-        velocity = relPos - previousRelPos
-
-        targetReached = velocity < 50
     }
 
     fun toAngle(angle: Double) {
