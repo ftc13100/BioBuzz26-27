@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode.mechanisms
 
 import com.pedropathing.follower.Follower
-import dev.nextftc.hardware.actuators.NextMotor
+import com.qualcomm.robotcore.hardware.DcMotor
+import com.qualcomm.robotcore.hardware.DcMotorEx
 import dev.nextftc.hardware.actuators.NextServo
 import dev.nextftc.robot.Mechanism
+import dev.nextftc.hardware.RobotController.hardwareMap
 import org.firstinspires.ftc.teamcode.core.RobotHardware
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -12,7 +14,7 @@ import kotlin.math.sin
 
 class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     val servo = NextServo(RobotHardware.S_TURRET.deviceName, cacheTolerance = 0.0009)
-    val encoder = NextMotor(RobotHardware.Q_TURRET.deviceName)
+    val encoder = hardwareMap.get(DcMotorEx::class.java, RobotHardware.Q_TURRET.deviceName)
     val LIMIT_LOW = 6.1
     val LIMIT_HIGH = 356.6
 
@@ -30,6 +32,8 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     var turretY = 0.0
     var targetReached = false
     var relPos = 0.0
+    var previousRelPos = 0.0
+    var velocity = 0.0
 
     init {
         servo.setPwmRange(500.0, 2500.0)
@@ -57,17 +61,18 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
         val dx = goal.x() - turretX
         val dy = goal.y() - turretY
 
-        var targetAngleRad = atan2(dy, dx)
+        val targetAngleRad = atan2(dy, dx)
         targetAngleField = Math.toDegrees(targetAngleRad)
         if (targetAngleField < 0.0) targetAngleField += 360.0
 
         val targetAngleAV = targetAngleField + turretRobotAdj + (angularVel * kVF)
         toAngle(targetAngleAV + manualOffsetAngle)
 
-        val turretVelocity = abs(encoder.encoderVelocity.magnitude)
-        relPos += turretVelocity
+        previousRelPos = relPos
+        relPos = (encoder.currentPosition / 8192.0) * 360.0
+        velocity = relPos - previousRelPos
 
-        targetReached = turretVelocity < 100
+        targetReached = velocity < 50
     }
 
     fun toAngle(angle: Double) {
@@ -81,6 +86,5 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     }
 
     fun trackTarget() { goalTrackingActive = true }
-
     fun stopTracking() { goalTrackingActive = false }
 }

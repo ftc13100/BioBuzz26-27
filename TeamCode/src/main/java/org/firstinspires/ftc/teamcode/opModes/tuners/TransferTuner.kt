@@ -56,7 +56,7 @@ class TransferTuner(val robot: BeaverRobot) : NextOpMode(robot) {
             robot.transfer.targetVelocity = targetVel
         }
 
-        val currentVelocity = abs(robot.transfer.velocity)
+        val currentVelocity = abs(robot.transfer.getVelocity())
         val power = robot.transfer.motor.throttle
         val error = if (robot.transfer.active) targetVel - currentVelocity else 0.0
 
