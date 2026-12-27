@@ -7,6 +7,7 @@ import dev.nextftc.hardware.RobotController.hardwareMap
 import dev.nextftc.hardware.actuators.NextMotor
 import dev.nextftc.robot.Mechanism
 import org.firstinspires.ftc.teamcode.core.RobotHardware
+import org.firstinspires.ftc.teamcode.core.TimingManager
 import org.firstinspires.ftc.teamcode.opmodes.teleop.MainTeleOp
 import kotlin.math.abs
 
@@ -80,6 +81,14 @@ class Transfer : Mechanism {
         active = target > 0.0
     }
 
+    fun gripIn(): Command = Command.build()
+        .setStart {
+            targetVelocity = 500.0
+            active = true
+        }
+        .setEnd { _ -> targetVelocity = 0.0 }
+        .requiring(this)
+
     fun slowIn(): Command = Command.build()
         .setStart {
             targetVelocity = 1100.0
@@ -129,7 +138,7 @@ class Transfer : Mechanism {
     override fun periodic() {
         applyMotorPID()
 
-        if (sensors[2].state) outerBallSpinDuration++
+        if (sensors[2].state) outerBallSpinDuration += TimingManager.loopTime
         else outerBallSpinDuration = 0.0
     }
 
@@ -145,8 +154,6 @@ class Transfer : Mechanism {
             if (sensor.state) "DS${index + 1}" else null
         }
     }
-
-
 
     fun applyMotorPID() {
         if (!active) return
