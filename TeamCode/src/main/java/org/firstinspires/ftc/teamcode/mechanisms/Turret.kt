@@ -35,6 +35,7 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
         servo.setPwmRange(500.0, 2500.0)
     }
 
+
     override fun periodic() {
         if (!goalTrackingActive) return
 
@@ -70,7 +71,7 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
         targetReached = turretVelocity < 100
     }
 
-    fun toAngle(angle: Double) {
+    fun toAngle(angle: Double) = instant {
         targetAngleRobotRef = angle % 360.0
         if (targetAngleRobotRef < 0.0) targetAngleRobotRef += 360.0
 

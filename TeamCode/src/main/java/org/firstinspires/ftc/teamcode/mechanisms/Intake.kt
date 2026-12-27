@@ -31,6 +31,9 @@ class Intake : Mechanism {
     fun intakeAuto(): Command = instant {
         motor.throttle = 0.9
     }.requiring(this)
+    fun intakeAutoFull(): Command = instant {
+        motor.throttle = 1.0
+    }.requiring(this)
 
     fun stopAuto(): Command = instant {
         motor.throttle = 0.0
