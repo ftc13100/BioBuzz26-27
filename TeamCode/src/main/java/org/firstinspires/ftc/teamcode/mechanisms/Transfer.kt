@@ -72,9 +72,10 @@ class Transfer : Mechanism {
         motor.direction = NextMotor.Direction.REVERSE
     }
 
-    fun getVelocity(): Double {
-        return encoder.encoderVelocity.magnitude
-    }
+    val velocity: Double
+        get() {
+            return encoder.encoderVelocity.magnitude
+        }
 
     fun setTarget(target: Double) = instant {
         targetVelocity = target
@@ -161,7 +162,7 @@ class Transfer : Mechanism {
         if (targetVelocity == 0.0) motor.throttle = 0.0
 
         val effectiveTarget = (targetVelocity + manualOffset).coerceIn(-MAX_SPEED, MAX_SPEED)
-        val currentVel = abs(getVelocity())
+        val currentVel = abs(velocity)
 
         motor.velocityConstants.apply {
             this.kP = this@Transfer.kP
