@@ -1,18 +1,22 @@
 package org.firstinspires.ftc.teamcode.mechanisms
 
+import com.bylazar.configurables.annotations.Configurable
 import com.pedropathing.follower.Follower
-import dev.nextftc.hardware.actuators.NextMotor
+import com.qualcomm.robotcore.hardware.DcMotor
+import com.qualcomm.robotcore.hardware.DcMotorEx
 import dev.nextftc.hardware.actuators.NextServo
 import dev.nextftc.robot.Mechanism
+import dev.nextftc.hardware.RobotController.hardwareMap
 import org.firstinspires.ftc.teamcode.core.RobotHardware
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
+@Configurable
 class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     val servo = NextServo(RobotHardware.S_TURRET.deviceName, cacheTolerance = 0.0009)
-    val encoder = NextMotor(RobotHardware.Q_TURRET.deviceName)
+    val encoder = hardwareMap.get(DcMotorEx::class.java, RobotHardware.Q_TURRET.deviceName)
     val LIMIT_LOW = 6.1
     val LIMIT_HIGH = 356.6
 
@@ -21,21 +25,39 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     var targetAngleField: Double = 270.0
     var angularVel = 0.0
 
-    @JvmField var goalTrackingActive = false
-    @JvmField var kVF = -0.0
-    @JvmField var TURRET_OFFSET = -2.56549
-    @JvmField var manualOffsetAngle: Double = 0.0
+    var goalTrackingActive = false
+    var TURRET_OFFSET = -2.56549
+    var manualOffsetAngle: Double = 0.0
+
+    companion object {
+        @JvmField var kVF = -4.5
+    }
+
+    var kVF: Double
+        get() = Turret.kVF
+        set(value) { Turret.kVF = value }
 
     var turretX = 0.0
     var turretY = 0.0
     var targetReached = false
+    var relPosOffset = 0.0
     var relPos = 0.0
+    var previousRelPos = 0.0
+    var velocity = 0.0
 
     init {
         servo.setPwmRange(500.0, 2500.0)
     }
 
     override fun periodic() {
+        previousRelPos = relPos
+        relPos = (-(encoder.currentPosition / 8192.0) * 360.0 + relPosOffset)
+        velocity = relPos - previousRelPos
+
+        targetReached = velocity < 50
+
+        if (targetReached) relPosOffset = targetAngleRobotRef - relPos
+
         if (!goalTrackingActive) return
 
         val robotPose = follower.pose()
@@ -57,17 +79,12 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
         val dx = goal.x() - turretX
         val dy = goal.y() - turretY
 
-        var targetAngleRad = atan2(dy, dx)
+        val targetAngleRad = atan2(dy, dx)
         targetAngleField = Math.toDegrees(targetAngleRad)
         if (targetAngleField < 0.0) targetAngleField += 360.0
 
         val targetAngleAV = targetAngleField + turretRobotAdj + (angularVel * kVF)
         toAngle(targetAngleAV + manualOffsetAngle)
-
-        val turretVelocity = abs(encoder.encoderVelocity.magnitude)
-        relPos += turretVelocity
-
-        targetReached = turretVelocity < 100
     }
 
     fun toAngle(angle: Double) {
@@ -81,6 +98,5 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     }
 
     fun trackTarget() { goalTrackingActive = true }
-
     fun stopTracking() { goalTrackingActive = false }
 }

@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.opmodes.teleop
 import com.bylazar.configurables.PanelsConfigurables
 import com.bylazar.configurables.annotations.Configurable
 import com.bylazar.telemetry.PanelsTelemetry
-import com.pedropathing.ivy.commands.Commands.instant
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
@@ -78,7 +77,7 @@ class TurretTestVectors(val robot: BeaverRobot) : NextOpMode(robot) {
 
         robot.turret.toAngle(targetPos)
 
-        val turretRelPos = robot.turret.relPos
+        val turretRelPos = robot.turret.encoder.currentPosition
         val error = targetPos - turretRelPos
 
         panelsTelemetry.addData("targetPos", targetPos)
