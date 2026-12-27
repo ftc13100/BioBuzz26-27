@@ -19,10 +19,12 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
     private lateinit var logger: BeaverLogger
     val driver = CommandGamepad(gamepad1)
     val operator = CommandGamepad(gamepad2)
+
     val intakeCommand = parallel(
         robot.intake.intake(),
         robot.transfer.slowIn()
     )
+
     val shootCommand = parallel(
         robot.gate.open(),
         robot.transfer.shoot(),
