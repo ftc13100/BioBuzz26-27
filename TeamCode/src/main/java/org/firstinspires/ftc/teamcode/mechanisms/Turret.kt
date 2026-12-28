@@ -2,11 +2,13 @@ package org.firstinspires.ftc.teamcode.mechanisms
 
 import com.bylazar.configurables.annotations.Configurable
 import com.pedropathing.follower.Follower
+import com.pedropathing.math.Pose
 import com.qualcomm.robotcore.hardware.DcMotor
 import com.qualcomm.robotcore.hardware.DcMotorEx
 import dev.nextftc.hardware.actuators.NextServo
 import dev.nextftc.robot.Mechanism
 import dev.nextftc.hardware.RobotController.hardwareMap
+import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.RobotHardware
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -23,7 +25,6 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     var targetServoPosition = 0.5
     var targetAngleRobotRef: Double = 180.0
     var targetAngleField: Double = 270.0
-    var angularVel = 0.0
 
     var goalTrackingActive = false
     var TURRET_OFFSET = -2.56549
@@ -31,7 +32,12 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
 
     companion object {
         @JvmField var kVF = -4.5
+        @JvmField var positionLookahead = 0.6
     }
+
+    var positionLookahead: Double
+        get() = Turret.positionLookahead
+        set(value) { Turret.positionLookahead = value }
 
     var kVF: Double
         get() = Turret.kVF
@@ -62,8 +68,12 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
 
         val robotPose = follower.pose()
         val robotVelocity = follower.velocity()
-        
-        angularVel = robotVelocity.omega
+
+        val projectedRobotPose = Pose(
+            robotPose.x() + (robotVelocity.vx * positionLookahead),
+            robotPose.y() + (robotVelocity.vy * positionLookahead),
+            robotPose.heading() + (robotVelocity.omega * positionLookahead)
+        )
 
         // Robot heading in degrees for offset calculation
         var robotHeading = Math.toDegrees(robotPose.heading())
@@ -71,8 +81,8 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
         val turretRobotAdj = 360.0 - robotHeading
 
         // Turret field position
-        turretX = robotPose.x() + TURRET_OFFSET * cos(robotPose.heading())
-        turretY = robotPose.y() + TURRET_OFFSET * sin(robotPose.heading())
+        turretX = projectedRobotPose.x() + TURRET_OFFSET * cos(projectedRobotPose.heading())
+        turretY = projectedRobotPose.y() + TURRET_OFFSET * sin(projectedRobotPose.heading())
 
         val goal = hiveManager.getTargetPose(follower.pose().x())
 
@@ -83,7 +93,7 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
         targetAngleField = Math.toDegrees(targetAngleRad)
         if (targetAngleField < 0.0) targetAngleField += 360.0
 
-        val targetAngleAV = targetAngleField + turretRobotAdj + (angularVel * kVF)
+        val targetAngleAV = targetAngleField + turretRobotAdj + (robotVelocity.omega * kVF)
         toAngle(targetAngleAV + manualOffsetAngle)
     }
 

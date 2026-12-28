@@ -14,7 +14,7 @@ class Hood : Mechanism {
     // use SERVO_DOWN so that we don't have to redo lut
     val ANGLE_MIN = 0.52
     val ANGLE_MAX = 0.67
-    val SERVO_DOWN = 0.72
+    val SERVO_DOWN = 0.76
 
     override fun periodic() {
         val angle = (targetPosition + manualOffset).coerceIn(ANGLE_MIN, ANGLE_MAX)
