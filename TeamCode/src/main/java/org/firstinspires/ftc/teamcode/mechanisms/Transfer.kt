@@ -43,7 +43,7 @@ class Transfer : Mechanism {
 
 
     fun shootAuto(): Command = instant {
-        motor.throttle = 0.45
+        motor.throttle = 0.55
     }.requiring(this)
     fun shootAuto2(): Command = instant {
         motor.throttle = 0.50

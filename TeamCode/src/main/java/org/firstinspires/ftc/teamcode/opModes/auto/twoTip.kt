@@ -21,7 +21,6 @@ class twoTip(val robot: BeaverRobot) : NextOpMode(robot) {
 
     private val poseFactory = PoseFactory.degrees()
     val servo = NextServo(RobotHardware.S_HOOD_1.deviceName, cacheTolerance = 0.0005)
-
     private val start = poseFactory.of(56.0, 7.0, 180.0)
     private val path1 = poseFactory.of(5.9572, 10.5338, -90.0)
     private val path1Control1 = poseFactory.of(7.8724, 35.7768, 0.0)
@@ -32,10 +31,8 @@ class twoTip(val robot: BeaverRobot) : NextOpMode(robot) {
     private val point2Segment1Heading = poseFactory.of(58.4762, 132.671, -90.0)
     private val point2Segment2Start = poseFactory.of(58.4762, 132.671, -90.0)
     private val point2Segment2End = poseFactory.of(58.4762, 132.671, 90.0)
-
     private val point3 = poseFactory.of(46.64, 126.8049, 90.0)
     private val point3Control1 = poseFactory.of(50.4589, 106.838, 0.0)
-    // Heading is 90 deg (+Y), so backward is -Y and forward is +Y
     private val point3Back = poseFactory.of(46.64, 121.8049, 90.0)
     private val point3Forward = poseFactory.of(46.64, 126.8049, 90.0)
 
@@ -60,7 +57,7 @@ class twoTip(val robot: BeaverRobot) : NextOpMode(robot) {
     private val point9 = poseFactory.of(12.2067, 93.0616, 109.9249)
 
     fun up() = instant { servo.position = 0.67 }
-    fun lessUp() = instant { servo.position = 0.635 }
+    fun lessUp() = instant { servo.position = 0.630 }
 
     init {
         robot.follower.setPose(start)
@@ -108,7 +105,7 @@ class twoTip(val robot: BeaverRobot) : NextOpMode(robot) {
 
         // Path 3 + Back/Forward Intake Pass
         parallel(
-            robot.shooter.spinAtSpeed(1430.0),
+            robot.shooter.spinAtSpeed(1440.0),
             robot.ramp.deploy(),
             sequential(
                 follow(robot.follower, path3()),
@@ -125,7 +122,8 @@ class twoTip(val robot: BeaverRobot) : NextOpMode(robot) {
         parallel(
             follow(robot.follower, path4()),
             robot.transfer.stopAuto(),
-            robot.intake.stopAuto()
+            robot.intake.stopAuto(),
+            lessUp()
         ),
         waitMs(200.0),
         robot.gate.open(),
@@ -134,24 +132,22 @@ class twoTip(val robot: BeaverRobot) : NextOpMode(robot) {
             robot.transfer.shootAuto()
         ),
         waitMs(650.0),
-        robot.intake.stopAuto(),
         robot.gate.close(),
         robot.transfer.stopAuto(),
 
         parallel(
-            robot.turret.toAngle(330.0),
+            robot.turret.toAngle(345.0),
             follow(robot.follower, path5()),
             sequential(
                 waitUntil({ robot.follower.completion() >= 0.5 }),
                 robot.ramp.lift()
             ),
             robot.transfer.slowInAuto(),
-            robot.intake.intakeAuto()
         ),
         waitMs(2500.0),
 
         parallel(
-            robot.shooter.spinAtSpeed(1420.0),
+            robot.shooter.spinAtSpeed(1470.0),
             robot.transfer.stopAuto(),
             robot.intake.stopAuto(),
             follow(robot.follower, path6()),
