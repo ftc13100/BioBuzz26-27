@@ -5,6 +5,7 @@ import com.pedropathing.ivy.commands.Commands.instant
 import com.pedropathing.ivy.groups.Groups.parallel
 import com.pedropathing.math.Pose
 import com.sun.tools.javac.Main
+import dev.nextftc.robot.opmode.BulkReadHook
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
@@ -18,7 +19,7 @@ import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
 private const val TELEMETRY_INTERVAL: Int = 250
 
 @NextTeleop("MainTeleOp")
-class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
+class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
     private lateinit var logger: BeaverLogger
 
     val driver = CommandGamepad(gamepad1)
