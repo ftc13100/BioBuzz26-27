@@ -106,7 +106,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     fun buildDriverControls() {// Driver Controls
-        robot.drivetrain.startDrivetrain(gamepad1)
+        robot.drivetrain.startDrivetrain(gamepad1, robot.follower)
 
 //        driver.leftBumper.toggleOnTrue(intakeCommand)
 
