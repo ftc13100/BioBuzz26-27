@@ -1,22 +1,27 @@
 package org.firstinspires.ftc.teamcode.opmodes.teleop
 
+import com.bylazar.configurables.annotations.Configurable
 import com.pedropathing.ivy.commands.Commands.instant
 import com.pedropathing.ivy.groups.Groups.parallel
 import com.pedropathing.math.Pose
+import com.sun.tools.javac.Main
+import dev.nextftc.robot.opmode.BulkReadHook
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
 import org.firstinspires.ftc.teamcode.core.PoseManager
 import org.firstinspires.ftc.teamcode.core.TimingManager
+import org.firstinspires.ftc.teamcode.mechanisms.Transfer
 import org.firstinspires.ftc.teamcode.utils.BeaverLogger
 import org.firstinspires.ftc.teamcode.utils.BiLinearShooter
 
 private const val TELEMETRY_INTERVAL: Int = 250
 
 @NextTeleop("MainTeleOp")
-class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
+class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
     private lateinit var logger: BeaverLogger
+
     val driver = CommandGamepad(gamepad1)
     val operator = CommandGamepad(gamepad2)
 
@@ -69,12 +74,18 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             BiLinearShooter.applyShot(shot, robot)
         }
 
-        if (!driver.leftTrigger.isOver(0.5).getAsBoolean() && !driver.rightBumper.getAsBoolean()) {
-            if (robot.transfer.outerBallSpinDuration > 800 || robot.intake.motor.current.magnitude > 6.0)
-                outtakeCommand.schedule()
-            else if (robot.intake.motor.throttle < 0)
-                parallel(robot.intake.stop(), robot.transfer.stop()).schedule()
-            else intakeCommand.schedule()
+        if (driver.leftTrigger.isOver(0.5).getAsBoolean()) {
+            shootCommand.schedule()
+        } else {
+            robot.gate.close().schedule()
+            if (driver.rightBumper.getAsBoolean()) outtakeCommand.schedule()
+            else {
+                if (robot.transfer.outerBallSpinDuration > 800 || robot.intake.motor.current.magnitude > 6.0)
+                    outtakeCommand.schedule()
+                else if (robot.intake.motor.throttle < 0)
+                    parallel(robot.intake.stop(), robot.transfer.stop()).schedule()
+                else intakeCommand.schedule()
+            }
         }
 
         writeTelemetry()
@@ -105,9 +116,9 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
         driver.rightTrigger.isOver(0.5)
             .toggleOnTrue(instant { robot.follower.setPose(PoseManager.getResetPose(robot.follower.pose())) })
 
-        driver.leftTrigger.isOver(0.2)
-            .toggleOnTrue(shootCommand)
-            .toggleOnFalse(robot.gate.close())
+//        driver.leftTrigger.isOver(0.2)
+//            .toggleOnTrue(shootCommand)
+//            .toggleOnFalse(robot.gate.close())
 
         driver.a.toggleOnTrue(instant { robot.ramp.switchPosition() })
 
@@ -144,7 +155,9 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot) {
             val firingSensors = robot.transfer.getFiringSensors()
 
             telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
-//            telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
+            telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
+            telemetry.addData("Omega", robot.follower.velocity().omega)
+            telemetry.addData("Turret Angle", robot.turret.targetAngleRobotRef)
 //            telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
 //            telemetry.addData("Hood Pos", "%.3f".format(robot.hood.targetPosition + robot.hood.manualOffset))
 //            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
