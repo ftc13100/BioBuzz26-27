@@ -26,4 +26,6 @@ enum class RobotHardware(val deviceName: String) {
 
     Q_TRANSFER("frontRight"),
     Q_TURRET("backRight"),
+
+    PWM_LED_1("led1")
 }
