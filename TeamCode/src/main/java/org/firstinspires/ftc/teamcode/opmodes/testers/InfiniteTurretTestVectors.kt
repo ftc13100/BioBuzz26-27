@@ -1,20 +1,21 @@
-package org.firstinspires.ftc.teamcode.opmodes.teleop
+package org.firstinspires.ftc.teamcode.opmodes.testers
 
 import com.bylazar.configurables.PanelsConfigurables
 import com.bylazar.configurables.annotations.Configurable
 import com.bylazar.telemetry.PanelsTelemetry
+import com.pedropathing.ivy.commands.Commands.instant
 import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
-import org.firstinspires.ftc.teamcode.mechanisms.Turret
+import org.firstinspires.ftc.teamcode.mechanisms.InfiniteTurret
 import org.firstinspires.ftc.teamcode.utils.BeaverLogger
 import org.firstinspires.ftc.teamcode.utils.SinusoidalVectorParameters
 import org.firstinspires.ftc.teamcode.utils.TestVectors
 
 @Configurable
-@NextTeleop(name = "Turret Test Vectors")
-class TurretTestVectors(val robot: BeaverRobot) : NextOpMode(robot) {
+@NextTeleop(name = "Infinite Turret Test Vectors")
+class InfiniteTurretTestVectors(val robot: BeaverRobot) : NextOpMode(robot) {
     private val panelsTelemetry = PanelsTelemetry.telemetry
     private lateinit var logger: BeaverLogger
 
@@ -39,10 +40,33 @@ class TurretTestVectors(val robot: BeaverRobot) : NextOpMode(robot) {
 
     override fun start() {
         PanelsConfigurables.refreshClass(this::class)
-        PanelsConfigurables.refreshClass(Turret::class)
+        PanelsConfigurables.refreshClass(InfiniteTurret::class)
+
+        val turret = robot.infiniteTurret
+        turret.state = InfiniteTurret.State.PID
+        turret.disableTracking().schedule()
+        turret.targetAngle = targetPos
 
         val driver = CommandGamepad(gamepad1)
-        robot.turret.toAngle(targetPos)
+
+        driver.a.onTrue(instant {
+            turret.state = InfiniteTurret.State.PID
+        })
+
+        driver.b.onTrue(instant {
+            turret.state = InfiniteTurret.State.MANUAL
+            turret.setThrottle(0.0)
+        })
+
+        driver.dpadUp.onTrue(instant {
+            sineParameters.high = (sineParameters.high + 10.0).coerceAtMost(360.0)
+            sineParameters.low = (sineParameters.low - 10.0).coerceAtLeast(0.0)
+        })
+
+        driver.dpadDown.onTrue(instant {
+            sineParameters.high = (sineParameters.high - 10.0).coerceAtLeast(sineParameters.low)
+            sineParameters.low = (sineParameters.low + 10.0).coerceAtMost(sineParameters.high)
+        })
 
         sineParameters.period = periods[periodIndex]
         TestVectors.referenceTime = System.nanoTime() / 1_000_000.0
@@ -69,28 +93,39 @@ class TurretTestVectors(val robot: BeaverRobot) : NextOpMode(robot) {
             periodIndex++
         }
 
-        if (periodIndex >= periods.size) targetPos = 0.0
-        else {
+        val turret = robot.infiniteTurret
+
+        if (periodIndex >= periods.size) {
+            targetPos = 0.0
+            turret.state = InfiniteTurret.State.MANUAL
+            turret.setThrottle(0.0)
+        } else {
             sineParameters.period = periods[periodIndex]
             targetPos = TestVectors.getSine(now, sineParameters).coerceIn(0.0, 360.0)
         }
 
-        robot.turret.toAngle(targetPos)
+        if (turret.state == InfiniteTurret.State.PID) {
+            turret.targetAngle = targetPos
+        }
 
-        val turretRelPos = robot.turret.encoder.currentPosition
-        val error = targetPos - turretRelPos
+        val currentAngle = turret.currentAngle
+        val error = turret.getWrappedError(targetPos, currentAngle)
+        val servoPower = turret.servo1.power
 
         panelsTelemetry.addData("targetPos", targetPos)
-        panelsTelemetry.addData("turretRelPos", turretRelPos)
+        panelsTelemetry.addData("currentAngle", currentAngle)
         panelsTelemetry.addData("error", error)
+        panelsTelemetry.addData("servoPower", servoPower)
+        panelsTelemetry.addData("state", turret.state)
         panelsTelemetry.addData("loopTime", loopTime)
         panelsTelemetry.update(telemetry)
 
         logger.log(
             "time" to System.currentTimeMillis(),
-            "turretTarget" to targetPos,
-            "turretActual" to turretRelPos,
-            "turretError" to error
+            "infiniteTurretTarget" to targetPos,
+            "infiniteTurretActual" to currentAngle,
+            "infiniteTurretError" to error,
+            "infiniteTurretPower" to servoPower
         )
     }
     private var lastTelemetryTime = 0.0
