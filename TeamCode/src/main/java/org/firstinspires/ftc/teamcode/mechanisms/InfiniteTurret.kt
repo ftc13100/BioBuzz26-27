@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.mechanisms
 
+import com.bylazar.configurables.annotations.Configurable
 import com.pedropathing.follower.Follower
 import com.pedropathing.math.Pose
 import com.qualcomm.robotcore.hardware.AnalogInput
@@ -16,30 +17,24 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
+@Configurable
 class InfiniteTurret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     val servo1 = NextCRServo(RobotHardware.S_TURRET_1.deviceName)
-    val servo2 = NextCRServo(RobotHardware.S_TURRET_2.deviceName).reverse()
-    val absoluteEncoder = NextAnalogInput({ hardwareMap.get(AnalogInput::class.java, RobotHardware.A_TURRET.deviceName) })
-    val relativeEncoder = hardwareMap.get(DcMotorEx::class.java, RobotHardware.Q_TURRET.deviceName)
+    val servo2 = NextCRServo(RobotHardware.S_TURRET_2.deviceName)
+    val encoder = NextAnalogInput({ hardwareMap.get(AnalogInput::class.java, RobotHardware.A_TURRET.deviceName) })
 
     enum class State { PID, MANUAL }
     var state = State.MANUAL
 
-    val ENCODER_MAX = 4000.0
     val ABS_ENC_V_MAX = 3.225
     var TURRET_OFFSET = -2.56549
 
-    var initialized = false
     var goalTrackingActive = true
 
-    var relativeEncoderOffset = 0.0
-    var relativePosition = 0.0
-    val absolutePosition: Double get() { return prettyFormat(relativePosition + relativeEncoderOffset, ENCODER_MAX) }
-    val absoluteAngle: Double get() { return (absolutePosition / ENCODER_MAX) * 360.0 }
+    var currentAngle = 0.0
 
     var targetAngleField = 0.0
     var targetAngle = 0.0
-    val targetPosition: Double get() { return (targetAngle / 360.0) * ENCODER_MAX }
     var targetReached = false
     var manualOffset = 0.0
 
@@ -49,8 +44,8 @@ class InfiniteTurret(val follower: Follower, val hiveManager: HiveManager) : Mec
     companion object {
         @JvmField var kVF = -0.0
         @JvmField var positionLookahead = 0.0
-        @JvmField var kP = -0.0015
-        @JvmField var kD = -0.000033
+        @JvmField var kP = -0.005
+        @JvmField var kD = 0.0
     }
 
     var positionLookahead: Double
@@ -69,14 +64,9 @@ class InfiniteTurret(val follower: Follower, val hiveManager: HiveManager) : Mec
         get() = InfiniteTurret.kD
         set(value) { InfiniteTurret.kD = value }
 
-    init {
-        collectOffset()
-    }
-
     override fun periodic() {
-        if (!initialized) return
+        currentAngle = (encoder.rawVoltage.magnitude / ABS_ENC_V_MAX) * 360.0
 
-        updateAngularPosition()
         if (goalTrackingActive) updateTargetPosition()
 
         if (state == State.PID) {
@@ -90,20 +80,6 @@ class InfiniteTurret(val follower: Follower, val hiveManager: HiveManager) : Mec
     fun setThrottle(throttle: Double) {
         servo1.power = throttle
         servo2.power = throttle
-    }
-
-    fun collectOffset() {
-        updateAngularPosition()
-
-        val absoluteTicks = (absoluteEncoder.rawVoltage.magnitude / ABS_ENC_V_MAX) * ENCODER_MAX
-
-        relativeEncoderOffset = getWrappedError(absoluteTicks, relativePosition)
-
-        initialized = true
-    }
-
-    fun updateAngularPosition() {
-        relativePosition = relativeEncoder.currentPosition.toDouble()
     }
 
     fun updateTargetPosition() {
@@ -137,8 +113,8 @@ class InfiniteTurret(val follower: Follower, val hiveManager: HiveManager) : Mec
     }
 
     fun updateServoThrottle() {
+        val error = (getWrappedError(targetAngle, currentAngle))
         val controller = PIDController(PIDCoefficients(Companion.kP, 0.0, kD))
-        val error = (getWrappedError(targetAngle, absolutePosition / ENCODER_MAX * 360.0) / 360.0) * ENCODER_MAX
         setThrottle(controller.calculate(error = error).coerceIn(-1.0, 1.0))
     }
 

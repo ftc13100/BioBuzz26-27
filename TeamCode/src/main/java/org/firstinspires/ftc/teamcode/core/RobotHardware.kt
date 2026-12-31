@@ -16,18 +16,13 @@ enum class RobotHardware(val deviceName: String) {
     S_GATE("gate"),
     S_RAMP("ramp"),
 
-    D_DISTANCE_1("ds1"),
-    D_DISTANCE_2("ds2"),
-    D_DISTANCE_3("ds3"),
-    D_DISTANCE_4("ds4"),
-
     I2C_OCTOQUAD("octoquad"),
 
     CAM_TURRET("arducam"),
     CAM_LL("limelight"),
 
-    Q_TRANSFER("frontRight"),
-    Q_TURRET("backRight"),
+    Q_TRANSFER("backRight"),
+    Q_TURRET("frontRight"),
 
     A_TURRET("turretAnalog"),
 
