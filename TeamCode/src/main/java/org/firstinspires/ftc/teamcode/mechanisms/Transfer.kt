@@ -54,23 +54,14 @@ class Transfer : Mechanism {
 
     val motor = NextMotor(RobotHardware.M_TRANSFER.deviceName)
     val encoder = NextMotor(RobotHardware.Q_TRANSFER.deviceName)
-    val sensors = arrayOf(
-        hardwareMap.get(DigitalChannel::class.java, RobotHardware.D_DISTANCE_1.deviceName),
-        hardwareMap.get(DigitalChannel::class.java, RobotHardware.D_DISTANCE_2.deviceName),
-        hardwareMap.get(DigitalChannel::class.java, RobotHardware.D_DISTANCE_3.deviceName),
-        hardwareMap.get(DigitalChannel::class.java, RobotHardware.D_DISTANCE_4.deviceName)
-    )
 
     val MAX_SPEED = 9999.0
     var active = false
     var outerBallSpinDuration = 0.0
+    var usePID = true
 
     val isRunning: Boolean
         get() = abs(motor.throttle) > 0.1
-
-    init {
-        motor.direction = NextMotor.Direction.REVERSE
-    }
 
     val velocity: Double
         get() {
@@ -137,23 +128,7 @@ class Transfer : Mechanism {
     }.requiring(this)
 
     override fun periodic() {
-        applyMotorPID()
-
-        if (sensors[2].state) outerBallSpinDuration += TimingManager.loopTime
-        else outerBallSpinDuration = 0.0
-    }
-
-    // Doesn't work, top sensor does not fire consistently
-    fun getBallCount(): Int {
-        var count = 0
-        for (sensor in sensors) if (sensor.state) count++
-        return count
-    }
-
-    fun getFiringSensors(): List<String> {
-        return sensors.mapIndexedNotNull { index, sensor ->
-            if (sensor.state) "DS${index + 1}" else null
-        }
+        if (usePID) applyMotorPID()
     }
 
     fun applyMotorPID() {
@@ -178,6 +153,8 @@ class Transfer : Mechanism {
         )
         val ffPower = motor.velocityFF.calculate(effectiveTarget)
 
-        motor.throttle = (pidPower + ffPower).coerceIn(-1.0, 1.0)
+        setThrottle((pidPower + ffPower).coerceIn(-1.0, 1.0))
     }
+
+    fun setThrottle(throttle: Double) { motor.throttle = throttle }
 }

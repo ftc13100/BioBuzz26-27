@@ -23,10 +23,10 @@ class Shooter : Mechanism {
 
         @JvmField var bbThreshold = 80
 
-        @JvmField var kP = 0.001
-        @JvmField var kD = 0.0
-        @JvmField var kS = 0.04
-        @JvmField var kV = 0.00038
+        @JvmField var kP = 0.002
+        @JvmField var kD = 0.00005
+        @JvmField var kS = 0.1
+        @JvmField var kV = 0.00035
         @JvmField var kA = 0.0
         @JvmField var nominalVoltage = 13.25
     }

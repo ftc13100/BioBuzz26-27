@@ -12,10 +12,6 @@ class Intake : Mechanism {
     val isRunning: Boolean
         get() = abs(motor.throttle) > 0.1
 
-    init {
-        motor.direction = NextMotor.Direction.REVERSE
-    }
-
 
     fun intake(): Command = Command.build()
         .setStart { motor.throttle = 0.9 }

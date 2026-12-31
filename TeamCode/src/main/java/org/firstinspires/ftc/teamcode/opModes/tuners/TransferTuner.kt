@@ -60,14 +60,11 @@ class TransferTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         val power = robot.transfer.motor.throttle
         val error = if (robot.transfer.active) targetVel - currentVelocity else 0.0
 
-        val firingSensors = robot.transfer.getFiringSensors()
 
         panelsTelemetry.addData("targetVelocity", targetVel)
         panelsTelemetry.addData("currentVelocity", currentVelocity)
         panelsTelemetry.addData("error", error)
         panelsTelemetry.addData("power", power)
-        panelsTelemetry.addData("ballCount", robot.transfer.getBallCount())
-        panelsTelemetry.addData("firingSensors", if (firingSensors.isEmpty()) "None" else firingSensors.joinToString(", "))
         panelsTelemetry.addData("active", robot.transfer.active)
         panelsTelemetry.addData("loopTime", loopTime)
         panelsTelemetry.update(telemetry)
