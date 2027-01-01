@@ -42,7 +42,7 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
     companion object {
         @JvmField var kVF = -0.0
         @JvmField var positionLookahead = 0.0
-        @JvmField var kP = -0.005
+        @JvmField var kP = -0.1
         @JvmField var kD = 0.0
     }
 
@@ -50,17 +50,27 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
         get() = Turret.positionLookahead
         set(value) { Turret.positionLookahead = value }
 
+    var controller = PIDController(PIDCoefficients(Companion.kP, 0.0, Companion.kD))
+
     var kVF: Double
         get() = Turret.kVF
-        set(value) { Turret.kVF = value }
+        set(value) {
+            Turret.kVF = value
+        }
 
     var kP: Double
         get() = Turret.kP
-        set(value) { Turret.kP = value }
+        set(value) {
+            Turret.kP = value
+            controller = PIDController(PIDCoefficients(Companion.kP, 0.0, Companion.kD))
+        }
 
     var kD: Double
         get() = Turret.kD
-        set(value) { Turret.kD = value }
+        set(value) {
+            Turret.kD = value
+            controller = PIDController(PIDCoefficients(Companion.kP, 0.0, Companion.kD))
+        }
 
     override fun periodic() {
         currentAngle = (encoder.rawVoltage.magnitude / ABS_ENC_V_MAX) * 360.0
@@ -112,7 +122,6 @@ class Turret(val follower: Follower, val hiveManager: HiveManager) : Mechanism {
 
     fun updateServoThrottle() {
         val error = (getWrappedError(targetAngle, currentAngle))
-        val controller = PIDController(PIDCoefficients(Companion.kP, 0.0, kD))
         setThrottle(controller.calculate(error = error).coerceIn(-1.0, 1.0))
     }
 

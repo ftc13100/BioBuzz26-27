@@ -17,13 +17,13 @@ class Ramp : Mechanism {
     }
 
     fun lift() = instant {
-        targetPosition = 0.0
+        targetPosition = 0.42
         up = true
         updatePosition()
     }
 
     fun deploy() = instant {
-        targetPosition = 0.3
+        targetPosition = 0.74
         up = false
         updatePosition()
     }
