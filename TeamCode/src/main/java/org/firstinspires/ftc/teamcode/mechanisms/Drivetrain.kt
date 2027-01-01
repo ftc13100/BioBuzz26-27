@@ -17,7 +17,7 @@ class Drivetrain : Mechanism {
     val backLeft = NextMotor("backLeft")
     val backRight = NextMotor("backRight")
     var gamepadInitialized = false
-    var fieldCentric = true
+    var fieldCentric = false
 
     init {
         frontRight.direction = NextMotor.Direction.REVERSE

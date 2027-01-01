@@ -17,7 +17,7 @@ class Transfer : Mechanism {
         @JvmField var kP = 0.0
         @JvmField var kD = 0.0
         @JvmField var kS = 0.065
-        @JvmField var kV = 0.000415
+        @JvmField var kV = 0.00037
         @JvmField var kA = 0.0
 
         @JvmField var targetVelocity = 0.0
@@ -53,7 +53,6 @@ class Transfer : Mechanism {
         set(value) { Transfer.manualOffset = value }
 
     val motor = NextMotor(RobotHardware.M_TRANSFER.deviceName)
-    val encoder = NextMotor(RobotHardware.Q_TRANSFER.deviceName)
 
     val MAX_SPEED = 9999.0
     var active = false
@@ -65,7 +64,7 @@ class Transfer : Mechanism {
 
     val velocity: Double
         get() {
-            return encoder.encoderVelocity.magnitude
+            return motor.encoderVelocity.magnitude
         }
 
     fun setTarget(target: Double) = instant {

@@ -27,13 +27,15 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
 
     val intakeCommand = parallel(
         robot.intake.intake(),
-        robot.transfer.slowIn()
+        robot.transfer.slowIn(),
+        robot.led.setColorYellow()
     )
 
     val shootCommand = parallel(
         robot.gate.open(),
         robot.transfer.shoot(),
-        robot.intake.intakeShoot()
+        robot.intake.intakeShoot(),
+        robot.led.setColorRed()
     )
 
     val outtakeCommand = parallel(
@@ -74,18 +76,9 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
             BiLinearShooter.applyShot(shot, robot)
         }
 
-        if (driver.leftTrigger.isOver(0.5).getAsBoolean()) {
-            shootCommand.schedule()
-        } else {
-            robot.gate.close().schedule()
-            if (driver.rightBumper.getAsBoolean()) outtakeCommand.schedule()
-            else {
-                if (robot.transfer.outerBallSpinDuration > 800 || robot.intake.motor.current.magnitude > 6.0)
-                    outtakeCommand.schedule()
-                else if (robot.intake.motor.throttle < 0)
-                    parallel(robot.intake.stop(), robot.transfer.stop()).schedule()
-                else intakeCommand.schedule()
-            }
+        if (robot.intake.motor.current.magnitude > 6.0) {
+            robot.intake.grip().schedule()
+            robot.led.setColorGreen().schedule()
         }
 
         writeTelemetry()
@@ -97,6 +90,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
         logger.close()
         robot.turret.stopTracking()
         robot.shooter.stop().schedule()
+        robot.led.turnOff().schedule()
     }
 
     fun resetPose(pose: Pose) {
@@ -109,16 +103,16 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
     fun buildDriverControls() {// Driver Controls
         robot.drivetrain.startDrivetrain(gamepad1, robot.follower)
 
-//        driver.leftBumper.toggleOnTrue(intakeCommand)
+        driver.leftBumper.toggleOnTrue(intakeCommand)
 
-//        driver.rightBumper.toggleOnTrue(outtakeCommand)
+        driver.rightBumper.toggleOnTrue(outtakeCommand)
 
         driver.rightTrigger.isOver(0.5)
             .toggleOnTrue(instant { robot.follower.setPose(PoseManager.getResetPose(robot.follower.pose())) })
 
-//        driver.leftTrigger.isOver(0.2)
-//            .toggleOnTrue(shootCommand)
-//            .toggleOnFalse(robot.gate.close())
+        driver.leftTrigger.isOver(0.2)
+            .toggleOnTrue(shootCommand)
+            .toggleOnFalse(robot.gate.close())
 
         driver.a.toggleOnTrue(instant { robot.ramp.switchPosition() })
 
@@ -127,10 +121,10 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
         driver.y.onTrue(instant { robot.drivetrain.driveScalar = 0.5})
         driver.y.onFalse(instant { robot.drivetrain.driveScalar = 0.95})
 
-//        driver.dpadDown.onTrue(parallel(
-//            robot.intake.outtake(),
-//            robot.transfer.outtake()
-//        ))
+        driver.dpadDown.onTrue(parallel(
+            robot.intake.outtake(),
+            robot.transfer.outtake()
+        ))
 
         driver.leftStickButton.onTrue(robot.shooter.stop())
 
@@ -177,7 +171,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
             "shooterThrottle" to robot.shooter.motor.throttle,
             "turretTargetAngle" to robot.turret.targetAngleRobotRef,
             "turretRelPosition" to robot.turret.encoder.currentPosition,
-            "transferVelocity" to robot.transfer.encoder.encoderVelocity.magnitude
+            "transferVelocity" to robot.transfer.motor.encoderVelocity.magnitude
         )
     }
 }

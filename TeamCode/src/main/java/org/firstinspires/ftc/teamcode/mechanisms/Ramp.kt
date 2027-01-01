@@ -5,16 +5,27 @@ import dev.nextftc.robot.Mechanism
 import org.firstinspires.ftc.teamcode.core.RobotHardware
 
 class Ramp : Mechanism {
-    val servo = NextServo(RobotHardware.S_RAMP.deviceName)
+    val servo1 = NextServo(RobotHardware.S_RAMP_1.deviceName)
+    val servo2 = NextServo(RobotHardware.S_RAMP_2.deviceName)
+
     var up = true
+    var targetPosition = 0.0
+
+    fun updatePosition() {
+        servo1.position = targetPosition
+        servo2.position = 1 - targetPosition
+    }
 
     fun lift() = instant {
-        servo.position = 0.72
+        targetPosition = 0.0
         up = true
+        updatePosition()
     }
+
     fun deploy() = instant {
-        servo.position = 0.35
+        targetPosition = 0.3
         up = false
+        updatePosition()
     }
 
     fun switchPosition() {

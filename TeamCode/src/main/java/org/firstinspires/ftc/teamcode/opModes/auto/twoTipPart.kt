@@ -8,7 +8,6 @@ import com.pedropathing.ivy.groups.Groups.parallel
 import com.pedropathing.ivy.groups.Groups.sequential
 import com.pedropathing.ivy.pedro.PedroCommands.follow
 import com.pedropathing.paths.Path
-import com.pedropathing.paths.interpolator.Interpolator
 import dev.nextftc.hardware.actuators.NextServo
 import dev.nextftc.robot.opmode.NextAutonomous
 import dev.nextftc.robot.opmode.NextOpMode
@@ -22,7 +21,7 @@ class twoTipPart(val robot: BeaverRobot) : NextOpMode(robot) {
 
     private val poseFactory = PoseFactory.degrees()
 
-    val servo = NextServo(RobotHardware.S_HOOD_1.deviceName, cacheTolerance = 0.0005)
+    val servo = NextServo(RobotHardware.S_HOOD.deviceName, cacheTolerance = 0.0005)
 
     private val start = poseFactory.of(56.0, 8.0, 180.0)
     private val path1 = poseFactory.of(8.8353, 7.8061, 180.0)

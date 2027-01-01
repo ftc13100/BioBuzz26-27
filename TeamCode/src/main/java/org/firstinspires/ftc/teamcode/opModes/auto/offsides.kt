@@ -20,7 +20,7 @@ class offsides(val robot: BeaverRobot) : NextOpMode(robot) {
 
     private val poseFactory = PoseFactory.degrees()
 
-    val servo = NextServo(RobotHardware.S_HOOD_1.deviceName, cacheTolerance = 0.0005)
+    val servo = NextServo(RobotHardware.S_HOOD.deviceName, cacheTolerance = 0.0005)
 
     private val start = poseFactory.of(59.0256, 133.4254, 180.0)
     private val path1 = poseFactory.of(10.1244, 118.308, 180.0)

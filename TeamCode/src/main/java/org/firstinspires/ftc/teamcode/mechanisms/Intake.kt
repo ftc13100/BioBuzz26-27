@@ -12,12 +12,12 @@ class Intake : Mechanism {
     val isRunning: Boolean
         get() = abs(motor.throttle) > 0.1
 
-
     fun intake(): Command = Command.build()
         .setStart { motor.throttle = 0.9 }
         .setEnd { _ -> motor.throttle = 0.0 }
         .requiring(this)
 
+    fun grip() = instant { motor.throttle = 0.1 }
 
     fun intakeShoot(): Command = Command.build()
         .setStart { motor.throttle = 0.6 }

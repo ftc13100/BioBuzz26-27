@@ -18,6 +18,7 @@ class BeaverRobot : NextRobot {
     val hood by lazy { Hood() }
     val gate by lazy { Gate() }
     val ramp by lazy { Ramp() }
+    val led by lazy { IndicatorLED() }
 
     override val mechanisms by lazy { setOf(drivetrain, hiveManager, intake, transfer, shooter, turret, hood, gate, ramp) }
 

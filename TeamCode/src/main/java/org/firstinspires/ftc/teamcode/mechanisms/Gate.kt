@@ -7,6 +7,6 @@ import org.firstinspires.ftc.teamcode.core.RobotHardware
 class Gate : Mechanism {
     val servo = NextServo(RobotHardware.S_GATE.deviceName)
 
-    fun open() = instant { servo.position = 0.34 }
-    fun close() = instant { servo.position = 0.46 }
+    fun open() = instant { servo.position = 0.73 }
+    fun close() = instant { servo.position = 0.89 }
 }

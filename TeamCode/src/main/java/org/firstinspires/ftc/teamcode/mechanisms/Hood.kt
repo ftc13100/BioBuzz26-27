@@ -6,7 +6,7 @@ import dev.nextftc.robot.Mechanism
 import org.firstinspires.ftc.teamcode.core.RobotHardware
 
 class Hood : Mechanism {
-    val servo = NextServo(RobotHardware.S_HOOD_1.deviceName, cacheTolerance = 0.0005)
+    val servo = NextServo(RobotHardware.S_HOOD.deviceName, cacheTolerance = 0.0005)
 
     var targetPosition = 0.52
     var manualOffset = 0.0
