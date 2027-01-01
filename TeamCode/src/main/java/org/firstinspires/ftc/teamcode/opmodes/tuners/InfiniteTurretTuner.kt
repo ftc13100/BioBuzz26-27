@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.opmodes.tuners
+package org.firstinspires.ftc.teamcode.opModes.tuners
 
 import com.bylazar.configurables.PanelsConfigurables
 import com.bylazar.configurables.annotations.Configurable
@@ -8,6 +8,7 @@ import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
+import org.firstinspires.ftc.teamcode.core.TimingManager
 import org.firstinspires.ftc.teamcode.mechanisms.Turret
 
 @Configurable
@@ -19,11 +20,6 @@ class InfiniteTurretTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         @JvmField var targetAngle = 180.0
         @JvmField var testPower = 0.3
     }
-
-    private var firstOnUpdate = true
-    private var lastLoopTime = 0.0
-    private var maxLoopTime = 0.0
-    private var minLoopTime = Double.MAX_VALUE
 
     override fun start() {
         PanelsConfigurables.refreshClass(this::class)
@@ -95,18 +91,7 @@ class InfiniteTurretTuner(val robot: BeaverRobot) : NextOpMode(robot) {
     }
 
     override fun periodic() {
-        val now = System.nanoTime() / 1_000_000.0
-        if (firstOnUpdate) {
-            lastTelemetryTime = now
-            lastLoopTime = now
-            firstOnUpdate = false
-            return
-        }
-
-        val loopTime = now - lastLoopTime
-        lastLoopTime = now
-        if (loopTime > maxLoopTime) maxLoopTime = loopTime
-        if (loopTime < minLoopTime) minLoopTime = loopTime
+        TimingManager.updateTiming()
 
         val turret = robot.turret
         if (turret.state == Turret.State.PID && !turret.goalTrackingActive) {
@@ -125,11 +110,11 @@ class InfiniteTurretTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         panelsTelemetry.addData("Servo Power", turret.servo1.power)
         panelsTelemetry.addData("kP", Turret.kP)
         panelsTelemetry.addData("kD", Turret.kD)
+        panelsTelemetry.addData("kS", Turret.kS)
+        panelsTelemetry.addData("kV", Turret.kV)
         panelsTelemetry.addData("kVF", Turret.kVF)
         panelsTelemetry.addData("positionLookahead", Turret.positionLookahead)
-        panelsTelemetry.addData("loopTime", loopTime)
+        panelsTelemetry.addData("loopTime", TimingManager.loopTime)
         panelsTelemetry.update(telemetry)
     }
-
-    private var lastTelemetryTime = 0.0
 }
