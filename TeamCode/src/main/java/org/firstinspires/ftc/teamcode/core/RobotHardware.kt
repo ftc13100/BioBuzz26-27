@@ -9,7 +9,8 @@ enum class RobotHardware(val deviceName: String) {
     M_TRANSFER("transfer"),
     M_INTAKE("intake"),
 
-    S_TURRET("turret"),
+    S_TURRET_1("turret1"),
+    S_TURRET_2("turret2"),
     S_HOOD("hood"),
     S_GATE("gate"),
     S_RAMP_1("ramp1"),
@@ -26,6 +27,8 @@ enum class RobotHardware(val deviceName: String) {
     CAM_LL("limelight"),
 
     Q_TURRET("frontRight"),
+
+    A_TURRET("turretAnalog"),
 
     PWM_LED_1("led1")
 }

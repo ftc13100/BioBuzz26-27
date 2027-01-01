@@ -47,7 +47,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
         buildDriverControls()
         BiLinearShooter.generateTable()
         robot.follower.stop()
-        robot.turret.trackTarget()
+        robot.turret.enableTracking()
 
         robot.gate.close().schedule()
         robot.ramp.lift().schedule()
@@ -88,7 +88,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
     override fun end() {
         PoseManager.EndPose = robot.follower.pose()
         logger.close()
-        robot.turret.stopTracking()
+        robot.turret.disableTracking()
         robot.shooter.stop().schedule()
         robot.led.turnOff().schedule()
     }
@@ -97,7 +97,7 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
         robot.follower.setPose(pose)
         robot.shooter.manualOffset = 0.0
         robot.hood.manualOffset = 0.0
-        robot.turret.manualOffsetAngle = 0.0
+        robot.turret.manualOffset = 0.0
     }
 
     fun buildDriverControls() {// Driver Controls
@@ -149,13 +149,13 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
             telemetry.addData("Robot Pos", "(%.1f, %.1f, %.1f)".format(robot.follower.pose().x(), robot.follower.pose().y(), Math.toDegrees(robot.follower.pose().heading())))
             telemetry.addData("Turret Pos", "(%.1f, %.1f)".format(robot.turret.turretX, robot.turret.turretY))
             telemetry.addData("Omega", robot.follower.velocity().omega)
-            telemetry.addData("Turret Angle", robot.turret.targetAngleRobotRef)
+            telemetry.addData("Turret Angle", robot.turret.targetAngle)
 //            telemetry.addData("Shooter Vel (Actual/Target)", "%.0f / %.0f".format(robot.shooter.getVelocity(), robot.shooter.targetVelocity + robot.shooter.manualOffset))
 //            telemetry.addData("Hood Pos", "%.3f".format(robot.hood.targetPosition + robot.hood.manualOffset))
 //            telemetry.addData("Tracking Active", robot.turret.goalTrackingActive)
 //            telemetry.addData("Target Pos", robot.hiveManager.getTargetPose(robot.follower.pose().x()))
             telemetry.addData("Loop Time (Cur/Min/Max)", "%.2f / %.2f / %.2f ms".format(TimingManager.loopTime, TimingManager.minLoopTime, TimingManager.maxLoopTime))
-            telemetry.addData("Turret Pos", robot.turret.relPos)
+            telemetry.addData("Turret Pos", robot.turret.currentAngle)
             telemetry.update()
         }
     }
@@ -169,8 +169,8 @@ class MainTeleOp(val robot: BeaverRobot) : NextOpMode(robot, BulkReadHook) {
             "shooterTarget" to robot.shooter.targetVelocity,
             "shooterActual" to robot.shooter.getVelocity(),
             "shooterThrottle" to robot.shooter.motor.throttle,
-            "turretTargetAngle" to robot.turret.targetAngleRobotRef,
-            "turretRelPosition" to robot.turret.encoder.currentPosition,
+            "turretTargetAngle" to robot.turret.targetAngle,
+            "turretRelPosition" to robot.turret.currentAngle,
             "transferVelocity" to robot.transfer.motor.encoderVelocity.magnitude
         )
     }

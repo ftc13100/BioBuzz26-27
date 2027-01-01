@@ -8,7 +8,7 @@ import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
-import org.firstinspires.ftc.teamcode.mechanisms.InfiniteTurret
+import org.firstinspires.ftc.teamcode.mechanisms.Turret
 import org.firstinspires.ftc.teamcode.utils.BeaverLogger
 import org.firstinspires.ftc.teamcode.utils.SinusoidalVectorParameters
 import org.firstinspires.ftc.teamcode.utils.TestVectors
@@ -40,21 +40,21 @@ class InfiniteTurretTestVectors(val robot: BeaverRobot) : NextOpMode(robot) {
 
     override fun start() {
         PanelsConfigurables.refreshClass(this::class)
-        PanelsConfigurables.refreshClass(InfiniteTurret::class)
+        PanelsConfigurables.refreshClass(Turret::class)
 
-        val turret = robot.infiniteTurret
-        turret.state = InfiniteTurret.State.PID
+        val turret = robot.turret
+        turret.state = Turret.State.PID
         turret.disableTracking().schedule()
         turret.targetAngle = targetPos
 
         val driver = CommandGamepad(gamepad1)
 
         driver.a.onTrue(instant {
-            turret.state = InfiniteTurret.State.PID
+            turret.state = Turret.State.PID
         })
 
         driver.b.onTrue(instant {
-            turret.state = InfiniteTurret.State.MANUAL
+            turret.state = Turret.State.MANUAL
             turret.setThrottle(0.0)
         })
 
@@ -93,18 +93,18 @@ class InfiniteTurretTestVectors(val robot: BeaverRobot) : NextOpMode(robot) {
             periodIndex++
         }
 
-        val turret = robot.infiniteTurret
+        val turret = robot.turret
 
         if (periodIndex >= periods.size) {
             targetPos = 0.0
-            turret.state = InfiniteTurret.State.MANUAL
+            turret.state = Turret.State.MANUAL
             turret.setThrottle(0.0)
         } else {
             sineParameters.period = periods[periodIndex]
             targetPos = TestVectors.getSine(now, sineParameters).coerceIn(0.0, 360.0)
         }
 
-        if (turret.state == InfiniteTurret.State.PID) {
+        if (turret.state == Turret.State.PID) {
             turret.targetAngle = targetPos
         }
 

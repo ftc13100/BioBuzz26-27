@@ -8,7 +8,7 @@ import dev.nextftc.robot.opmode.NextOpMode
 import dev.nextftc.robot.opmode.NextTeleop
 import dev.nextftc.robot.triggers.CommandGamepad
 import org.firstinspires.ftc.teamcode.BeaverRobot
-import org.firstinspires.ftc.teamcode.mechanisms.InfiniteTurret
+import org.firstinspires.ftc.teamcode.mechanisms.Turret
 
 @Configurable
 @NextTeleop(name = "Infinite Turret Tuner")
@@ -27,18 +27,18 @@ class InfiniteTurretTuner(val robot: BeaverRobot) : NextOpMode(robot) {
 
     override fun start() {
         PanelsConfigurables.refreshClass(this::class)
-        PanelsConfigurables.refreshClass(InfiniteTurret::class)
+        PanelsConfigurables.refreshClass(Turret::class)
 
-        val turret = robot.infiniteTurret
+        val turret = robot.turret
         val driver = CommandGamepad(gamepad1)
 
         driver.a.onTrue(instant {
-            turret.state = InfiniteTurret.State.PID
+            turret.state = Turret.State.PID
             turret.targetAngle = targetAngle
         })
 
         driver.b.onTrue(instant {
-            turret.state = InfiniteTurret.State.MANUAL
+            turret.state = Turret.State.MANUAL
             turret.setThrottle(0.0)
         })
 
@@ -48,7 +48,7 @@ class InfiniteTurretTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         })
 
         driver.dpadUp.onTrue(instant {
-            if (turret.state == InfiniteTurret.State.PID) {
+            if (turret.state == Turret.State.PID) {
                 targetAngle = (targetAngle + 15.0) % 360.0
                 turret.targetAngle = targetAngle
             } else {
@@ -57,7 +57,7 @@ class InfiniteTurretTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         })
 
         driver.dpadDown.onTrue(instant {
-            if (turret.state == InfiniteTurret.State.PID) {
+            if (turret.state == Turret.State.PID) {
                 targetAngle = ((targetAngle - 15.0) % 360.0 + 360.0) % 360.0
                 turret.targetAngle = targetAngle
             } else {
@@ -74,21 +74,21 @@ class InfiniteTurretTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         })
 
         driver.rightBumper.onTrue(instant {
-            if (turret.state == InfiniteTurret.State.MANUAL) {
+            if (turret.state == Turret.State.MANUAL) {
                 turret.setThrottle(testPower)
             }
         }).onFalse(instant {
-            if (turret.state == InfiniteTurret.State.MANUAL) {
+            if (turret.state == Turret.State.MANUAL) {
                 turret.setThrottle(0.0)
             }
         })
 
         driver.leftBumper.onTrue(instant {
-            if (turret.state == InfiniteTurret.State.MANUAL) {
+            if (turret.state == Turret.State.MANUAL) {
                 turret.setThrottle(-testPower)
             }
         }).onFalse(instant {
-            if (turret.state == InfiniteTurret.State.MANUAL) {
+            if (turret.state == Turret.State.MANUAL) {
                 turret.setThrottle(0.0)
             }
         })
@@ -108,8 +108,8 @@ class InfiniteTurretTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         if (loopTime > maxLoopTime) maxLoopTime = loopTime
         if (loopTime < minLoopTime) minLoopTime = loopTime
 
-        val turret = robot.infiniteTurret
-        if (turret.state == InfiniteTurret.State.PID && !turret.goalTrackingActive) {
+        val turret = robot.turret
+        if (turret.state == Turret.State.PID && !turret.goalTrackingActive) {
             turret.targetAngle = targetAngle
         }
 
@@ -123,10 +123,10 @@ class InfiniteTurretTuner(val robot: BeaverRobot) : NextOpMode(robot) {
         panelsTelemetry.addData("Absolute Angle", absAngle)
         panelsTelemetry.addData("Wrapped Error", error)
         panelsTelemetry.addData("Servo Power", turret.servo1.power)
-        panelsTelemetry.addData("kP", InfiniteTurret.kP)
-        panelsTelemetry.addData("kD", InfiniteTurret.kD)
-        panelsTelemetry.addData("kVF", InfiniteTurret.kVF)
-        panelsTelemetry.addData("positionLookahead", InfiniteTurret.positionLookahead)
+        panelsTelemetry.addData("kP", Turret.kP)
+        panelsTelemetry.addData("kD", Turret.kD)
+        panelsTelemetry.addData("kVF", Turret.kVF)
+        panelsTelemetry.addData("positionLookahead", Turret.positionLookahead)
         panelsTelemetry.addData("loopTime", loopTime)
         panelsTelemetry.update(telemetry)
     }
